@@ -29,7 +29,7 @@ extensions for readers who want to check the work or look up a function.
 
 Two sections of the site have no source content in this repo. Their content is
 vendored from the project root, which sits outside this git repo and outside
-the Netlify build (Netlify only checks out `website/`):
+the Cloudflare build (Workers Builds only checks out this repo, `website/`):
 
 - The curated subset of `docs/*.md` (the `PAGES` list at the top of
   `scripts/sync_content.py`) goes to `src/content/replication/*.md`. Every
@@ -53,8 +53,7 @@ automatically.
 
 ## Deploy mechanism
 
-Netlify builds and deploys on every push to `main`, triggered by a GitHub
-webhook. There is no separate deploy step and no staging gate, so pushing to
+Cloudflare Workers Builds builds (`npm run build`) and deploys (`npx wrangler deploy`, serving `dist/`, see `wrangler.jsonc`) on every push to `main`. There is no separate deploy step and no staging gate, so pushing to
 `main` ships to production immediately. Confirm before pushing, and prefer a
 branch and pull request if the change needs review first.
 

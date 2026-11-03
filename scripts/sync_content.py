@@ -1,10 +1,10 @@
 #!/usr/bin/env python
 """Vendors curated content from the project root into website/.
 
-website/ is its own git repo and Netlify builds it from GitHub, but
+website/ is its own git repo and Cloudflare Workers Builds builds it from GitHub, but
 docs/ and exuber/ live at the project root, outside it --
-nothing there exists at Netlify build time. So this runs manually and its
-output is committed. No submodule, no CI step, no Netlify build change.
+nothing there exists at build time. So this runs manually and its
+output is committed. No submodule, no CI step, no build change.
 
     python website/scripts/sync_content.py
 
