@@ -1,0 +1,9 @@
+{
+  "name": "kvasilopoulos-exuber",
+  "compatibility_date": "2026-11-01",
+  // Astro static build (npm run build) served as Workers assets
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  "routes": [
+    { "pattern": "exuber.kvasilopoulos.com", "custom_domain": true }
+  ]
+}
