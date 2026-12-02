@@ -2,95 +2,135 @@
 import Base from "../layouts/Base.astro";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
-import BubbleInstrument from "../components/BubbleInstrument.astro";
-import SuiteCard from "../components/SuiteCard.astro";
-import CodeTabs from "../components/CodeTabs.astro";
-import Section from "../components/home/Section.astro";
-import Story from "../components/home/Story.astro";
-import Capabilities from "../components/home/Capabilities.astro";
-import Grounding from "../components/home/Grounding.astro";
-import Progress from "../components/home/Progress.astro";
-import { suite, examples } from "../data/suite";
-import { repo } from "../nav";
+import HomeChart from "../components/HomeChart.astro";
+import chart from "../data/home-chart.json";
+import { families, mainFunctions } from "../families";
+import { suite } from "../data/suite";
 
-const installTabs = [
-  { label: "R", lang: "r", code: 'install.packages("exuber")' },
-  { label: "Python", lang: "sh", code: "pip install pyexuber" },
-];
-const badges = ["On CRAN", "JSS 2022", "30+ methods", "R · Python · C++"];
+const gsadf = chart.summary.find((s) => s.stat === "gsadf")!;
+const ep = chart.episodes[0];
+const pad = (v: string | number, w: number) => String(v).padStart(w);
+const summaryOut = [
+  "stat   tstat    90    95    99",
+  ...chart.summary
+    .filter((s) => s.stat !== "adf")
+    .map((s) => `${s.stat.padEnd(5)} ${pad(s.tstat.toFixed(2), 6)} ${pad(s.cv90.toFixed(2), 5)} ${pad(s.cv95.toFixed(2), 5)} ${pad(s.cv99.toFixed(2), 5)}`),
+].join("\n");
+const dsOut = `Start  Peak  End  Duration\n${pad(ep.start, 5)} ${pad(ep.peak, 5)} ${pad(ep.end, 4)} ${pad(ep.duration, 9)}`;
+const state: Record<string, string> = { core: "Core", stable: "Stable", early: "Early" };
 ---
 
 <Base
   title="exuber: testing for explosive dynamics"
-  description="Tests for explosive time series in R, Python and C++. Detect bubbles, date them, monitor in real time, and allow for changing volatility or several markets. Each method is replicated against its source paper."
+  description="Recursive right-tailed unit root tests for time series in R, Python and C++. Detect bubbles, date them, monitor in real time, and allow for changing volatility or several markets. Each method is replicated against its source paper."
 >
   <Nav />
-  <main id="main" class="mx-auto max-w-5xl px-6">
-    <section class="grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+  <main id="main" class="mx-auto max-w-6xl px-6">
+    <section class="grid items-center gap-14 py-14 sm:py-18 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <div>
-        <p class="font-mono text-xs uppercase tracking-widest text-explosive">Explosive time series</p>
-        <h1 class="mt-4 font-display text-4xl leading-[1.1] text-ink sm:text-5xl">
-          Detecting exuberance <em class="text-muted not-italic">before</em> the collapse.
-        </h1>
-        <p class="mt-6 text-base leading-relaxed text-muted">
-          Test a series for a bubble, date the episode, and monitor it as it forms. The
-          tests allow for changing volatility and work on a single series, a panel, or a
-          whole market.
+        <h1 class="text-5xl leading-[1.02] font-bold tracking-tight text-ink sm:text-7xl">Find the bubble, then date it.</h1>
+        <p class="mt-6 max-w-[30ch] text-xl leading-relaxed text-muted">
+          Recursive right-tailed unit root tests for time series, in R, Python and C++.
         </p>
-
-        <div class="mt-8">
-          <CodeTabs tabs={installTabs} />
+        <dl class="mt-8 divide-y divide-border border-y border-border font-mono text-[15px]">
+          <div class="flex gap-4 py-2.5"><dt class="w-16 font-sans text-sm text-muted">R</dt><dd>install.packages("exuber")</dd></div>
+          <div class="flex gap-4 py-2.5"><dt class="w-16 font-sans text-sm text-muted">Python</dt><dd>pip install pyexuber</dd></div>
+        </dl>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/detect" class="rounded-md border border-ink bg-ink px-5 py-2.5 font-medium text-void transition-colors hover:border-explosive hover:bg-explosive">Get started</a>
+          <a href="/reference" class="rounded-md border border-ink px-5 py-2.5 font-medium text-ink transition-colors hover:bg-panel">Browse the reference</a>
         </div>
-
-        <div class="mt-8 flex flex-wrap items-center gap-3">
-          <a href="/guide" class="rounded-md bg-ink px-4 py-2 text-sm text-void transition-opacity hover:opacity-85">Get started</a>
-          <a href={repo} class="rounded-md border border-border px-4 py-2 text-sm text-ink transition-colors hover:border-muted">GitHub</a>
-        </div>
-
-        <ul class="mt-8 flex flex-wrap gap-2">
-          {badges.map((b) => (
-            <li class="rounded-full border border-border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wide text-muted">{b}</li>
-          ))}
-        </ul>
       </div>
-
-      <div class="rounded-xl border border-border bg-panel/60 p-5 sm:p-6">
-        <BubbleInstrument />
-      </div>
+      <figure>
+        <HomeChart />
+        <figcaption class="mt-3 max-w-[62ch] text-sm leading-relaxed text-muted">
+          <code class="font-mono">radf()</code> on <code class="font-mono">{chart.call.sim}</code>. GSADF is
+          {gsadf.tstat.toFixed(2)} against a 95% critical value of {gsadf.cv95.toFixed(2)}, and
+          <code class="font-mono">datestamp()</code> finds one episode, from observation {ep.start} to {ep.end}.
+        </figcaption>
+      </figure>
     </section>
 
-    <Section
-      id="suite"
-      eyebrow="01 · get started"
-      title="One core, three ways in."
-      lead="The costly part of a GSADF run is a recursive least-squares fit, updated with the Sherman-Morrison formula and repeated over O(T²) windows. It is written once, in C++. Each language binding wraps that core and adds the tools that users of that language expect."
-    >
-      <div class="grid gap-4 sm:grid-cols-3">
-        {suite.map((s) => <SuiteCard {...s} />)}
-      </div>
+    <section class="border-t border-border py-18">
+      <h2 class="text-3xl tracking-tight text-ink sm:text-4xl">Three calls from data to dates.</h2>
+      <ol class="mt-8 grid gap-8 md:grid-cols-3">
+        <li class="border-t-2 border-ink pt-4">
+          <p class="font-medium text-ink"><span class="mr-2 font-mono text-sm text-explosive">1</span>Compute the statistics</p>
+          <pre class="mt-4 overflow-x-auto rounded-md bg-panel px-4 py-3.5 font-mono text-sm leading-relaxed">rsim &lt;- radf(y)</pre>
+          <p class="mt-3 text-[15px] leading-relaxed text-muted">ADF, SADF, GSADF and the BSADF sequence from one recursive least-squares pass.</p>
+        </li>
+        <li class="border-t-2 border-ink pt-4">
+          <p class="font-medium text-ink"><span class="mr-2 font-mono text-sm text-explosive">2</span>Simulate the thresholds</p>
+          <pre class="mt-4 overflow-x-auto rounded-md bg-panel px-4 py-3.5 font-mono text-sm leading-relaxed">cv &lt;- {chart.call.cv}
+summary(rsim, cv)</pre>
+          <pre class="mt-2.5 overflow-x-auto rounded-md border border-border px-4 py-3.5 font-mono text-sm leading-relaxed text-muted">{summaryOut}</pre>
+        </li>
+        <li class="border-t-2 border-ink pt-4">
+          <p class="font-medium text-ink"><span class="mr-2 font-mono text-sm text-explosive">3</span>Date the episodes</p>
+          <pre class="mt-4 overflow-x-auto rounded-md bg-panel px-4 py-3.5 font-mono text-sm leading-relaxed">datestamp(rsim, cv, min_duration = {chart.call.min_duration})</pre>
+          <pre class="mt-2.5 overflow-x-auto rounded-md border border-border px-4 py-3.5 font-mono text-sm leading-relaxed text-muted">{dsOut}</pre>
+        </li>
+      </ol>
+    </section>
 
-      <div class="mt-14">
-        <p class="font-mono text-xs uppercase tracking-widest text-muted">The same run</p>
-        <h3 class="mt-4 font-display text-xl text-ink">Three languages, one statistic.</h3>
-        <p class="mt-4 mb-6 text-sm leading-relaxed text-muted">
-          The example simulates a series, tests it, calibrates the critical values and
-          date-stamps the result. The R and Python versions differ only in spelling. The
-          C++ core stops at the statistic, because anything that needs random numbers
-          stays in the host language.
-        </p>
-        <CodeTabs tabs={examples} />
-        <p class="mt-6 text-sm leading-relaxed text-muted">
-          Install steps for each language are in the
-          <a href="/guide" class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive">getting-started guide</a>.
-          Every function is listed in the <a href="/reference" class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive">reference index</a>.
+    <section class="border-t border-border py-18">
+      <h2 class="text-3xl tracking-tight text-ink sm:text-4xl">Start from the question you have.</h2>
+      <ul class="mt-8 border-t border-ink">
+        {
+          families.map((f) => (
+            <li>
+              <a
+                href={`/${f.slug}`}
+                class="group grid gap-1 border-b border-border py-4.5 transition-colors hover:bg-panel md:grid-cols-[minmax(0,6fr)_minmax(0,2fr)_minmax(0,5fr)] md:items-baseline md:gap-6"
+              >
+                <span class="text-xl font-medium tracking-tight text-ink group-hover:text-explosive">{f.question}</span>
+                <span class="text-[15px] text-muted">{f.label}</span>
+                <code class="font-mono text-sm text-muted">{mainFunctions(f).slice(0, 3).map((e) => `${e.name}()`).join("  ")}</code>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="suite" class="grid scroll-mt-24 gap-10 border-t border-border py-18 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+      <div>
+        <h2 class="text-3xl tracking-tight text-ink sm:text-4xl">One core, three languages.</h2>
+        <p class="mt-5 max-w-[46ch] leading-relaxed text-muted">
+          The costly part of a GSADF run is a recursive least-squares fit repeated over O(T²) windows.
+          It is written once, in C++, and both packages call it.
         </p>
       </div>
-    </Section>
+      <table class="w-full border-collapse text-left">
+        <thead>
+          <tr class="border-b border-ink text-sm text-muted">
+            <th scope="col" class="pb-2.5 font-normal">Package</th>
+            <th scope="col" class="pb-2.5 font-normal">Language</th>
+            <th scope="col" class="pb-2.5 font-normal">State</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            [...suite].sort((a, b) => (a.status === "core" ? 1 : b.status === "core" ? -1 : 0)).map((s) => (
+              <tr class="border-b border-border">
+                <td class="py-3.5 pr-4"><a href={s.href} class="font-mono text-[15px] text-ink underline decoration-border underline-offset-4 hover:decoration-explosive">{s.name}</a></td>
+                <td class="py-3.5 pr-4 text-muted">{s.lang}</td>
+                <td class="py-3.5 text-muted">{state[s.status]}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </section>
 
-    <Story />
-    <Capabilities />
-    <Grounding />
-    <Progress />
+    <section class="border-t border-border py-18">
+      <h2 class="text-3xl tracking-tight text-ink sm:text-4xl">Every method is checked against its paper.</h2>
+      <p class="mt-5 max-w-[52ch] leading-relaxed text-muted">
+        Each family has a replication note with the source paper's numbers, ours, and the script that
+        produced them.
+      </p>
+      <a href="/replication" class="mt-7 inline-block rounded-md border border-ink px-5 py-2.5 font-medium text-ink transition-colors hover:bg-panel">Read the replication record</a>
+    </section>
   </main>
   <Footer />
 </Base>

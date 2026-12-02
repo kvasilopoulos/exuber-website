@@ -4,14 +4,14 @@
 export const suite = [
   {
     name: "exubercore",
-    lang: "C++ / Armadillo",
+    lang: "C++ and Armadillo",
     status: "core" as const,
     description: "The recursive least-squares statistic itself. It has no R or Python dependency: it takes plain matrices and returns a statistic. Anything that needs random numbers (simulation, bootstrap, date-stamping) stays in the host language for now.",
     href: "https://github.com/kvasilopoulos/exubercore",
   },
   {
     name: "exuber",
-    lang: "R · on CRAN",
+    lang: "R, on CRAN",
     status: "stable" as const,
     description: "The complete package: the statistic, Monte Carlo and wild-bootstrap critical values, date-stamping, plotting and panel methods.",
     install: 'install.packages("exuber")',
@@ -19,7 +19,7 @@ export const suite = [
   },
   {
     name: "pyexuber",
-    lang: "Python · pybind11",
+    lang: "Python, via pybind11",
     status: "early" as const,
     description: "Bindings to the same core, imported as exuber. The R functions are ported method by method (tests, bootstraps, dating, monitoring, multivariate methods and simulation) and cross-checked against R.",
     install: "pip install pyexuber",
