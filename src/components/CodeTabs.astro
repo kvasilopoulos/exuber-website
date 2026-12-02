@@ -7,7 +7,7 @@ interface Props {
 const { tabs } = Astro.props;
 ---
 
-<div data-tabs class="overflow-hidden rounded-lg border border-border">
+<div data-tabs class="overflow-hidden rounded-md border border-border">
   <div role="tablist" class="flex border-b border-border bg-panel-hi">
     {
       tabs.map((t, i) => (
@@ -16,7 +16,7 @@ const { tabs } = Astro.props;
           role="tab"
           data-tab={i}
           aria-selected={i === 0}
-          class="border-r border-border px-4 py-2 font-mono text-[11px] uppercase tracking-wide text-muted transition-colors hover:text-ink aria-selected:bg-void aria-selected:text-ink"
+          class="border-r border-border px-4 py-2 text-sm text-muted transition-colors hover:text-ink aria-selected:bg-void aria-selected:text-ink aria-selected:shadow-[inset_0_-2px_0_var(--color-explosive)]"
         >
           {t.label}
         </button>
