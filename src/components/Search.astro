@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import { links } from "../nav";
+import { familyOfReplication } from "../families";
 
 // Build-time index of every page title plus every h2/h3 in the replication
 // corpus. It covers headings only, not full text. The body copy runs to about
@@ -14,7 +15,8 @@ const index: { t: string; s: string; u: string }[] = links.map((l) => ({
 }));
 
 for (const page of pages.sort((a, b) => a.data.order - b.data.order)) {
-  const base = `/replication/${page.id}`;
+  const fam = familyOfReplication(page.id);
+  const base = fam ? `/${fam.slug}/replication` : `/replication/${page.id}`;
   index.push({ t: page.data.title, s: "Replication", u: base });
   const { headings } = await render(page);
   for (const h of headings) {
@@ -27,11 +29,11 @@ for (const page of pages.sort((a, b) => a.data.order - b.data.order)) {
 <button
   type="button"
   data-search-open
-  class="flex items-center gap-2 rounded border border-border px-2.5 py-1 font-mono text-[11px] uppercase tracking-wide text-muted transition-colors hover:border-muted hover:text-ink"
+  class="flex items-center gap-4 rounded-md border border-border bg-panel py-1 pl-3 pr-1.5 text-sm text-muted transition-colors hover:border-muted hover:text-ink"
   aria-label="Search"
 >
   Search
-  <kbd class="rounded border border-border px-1 text-[10px] not-italic">/</kbd>
+  <kbd class="rounded border border-border px-1.5 font-mono text-xs not-italic">/</kbd>
 </button>
 
 <dialog
@@ -63,7 +65,7 @@ for (const page of pages.sort((a, b) => a.data.order - b.data.order)) {
           .map(
             (e) =>
               `<li><a href="${e.u}" class="block rounded px-3 py-2 hover:bg-panel-hi focus-visible:bg-panel-hi">${e.t}` +
-              (e.s ? `<span class="ml-2 font-mono text-[11px] text-muted">${e.s}</span>` : "") +
+              (e.s ? `<span class="ml-2 text-xs text-muted">${e.s}</span>` : "") +
               `</a></li>`,
           )
           .join("")

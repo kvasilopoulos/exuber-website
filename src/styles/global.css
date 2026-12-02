@@ -1,31 +1,29 @@
 @import "tailwindcss";
 
-@import "@fontsource/ibm-plex-serif/400.css";
-@import "@fontsource/ibm-plex-serif/400-italic.css";
-@import "@fontsource/ibm-plex-serif/600.css";
-@import "@fontsource/ibm-plex-sans/400.css";
-@import "@fontsource/ibm-plex-sans/500.css";
-@import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/schibsted-grotesk/400.css";
+@import "@fontsource/schibsted-grotesk/500.css";
+@import "@fontsource/schibsted-grotesk/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
 
 @theme {
-  /* White ground, cool hairlines, ink-navy text. The three signal colors are
-     tied to the regime classification the test statistic produces (stable vs
-     explosive) and to the critical-value threshold itself. They carry
-     meaning, so they stay the same when the palette changes. */
-  --color-void: #ffffff;
-  --color-panel: #fafafa;
-  --color-panel-hi: #f4f4f5;
-  --color-border: #e4e4e7;
-  --color-ink: #17212e;
-  --color-muted: #5c6572;
-  --color-stable: #0e8f83;
-  --color-explosive: #c8461f;
-  --color-threshold: #a3760f;
+  /* Warm paper ground, near-black ink, one vermilion signal. The signal marks
+     what the test is about (explosive spans, the active item); the slate
+     threshold colour is the critical value. Both carry meaning, so the rest of
+     the palette stays neutral. */
+  --color-void: #f7f6f2;
+  --color-panel: #efede7;
+  --color-panel-hi: #e8e5dd;
+  --color-border: #d9d6cd;
+  --color-ink: #16181b;
+  --color-muted: #555a62;
+  --color-stable: #2f6468;
+  --color-explosive: #c93a1b;
+  --color-threshold: #66717e;
 
-  --font-display: "IBM Plex Serif", serif;
-  --font-sans: "IBM Plex Sans", sans-serif;
-  --font-mono: "IBM Plex Mono", monospace;
+  --font-display: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-sans: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -44,8 +42,13 @@
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-threshold);
+  outline: 2px solid var(--color-explosive);
   outline-offset: 2px;
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 html {
@@ -65,6 +68,13 @@ body {
    shrinkable single column; it sits in the base layer, so any grid-cols-*
    utility still wins. */
 @layer base {
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
   .grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -75,9 +85,10 @@ body {
    palette, theming the plugin is more work than the CSS it would replace. */
 
 .prose {
-  font-size: 0.9375rem;
-  line-height: 1.75;
-  color: var(--color-muted);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--color-ink);
+  max-width: 70ch;
   /* long `code` spans and URLs in the notes would otherwise push phones sideways */
   overflow-wrap: anywhere;
 }
@@ -91,16 +102,15 @@ body {
 .prose h4 {
   font-family: var(--font-display);
   color: var(--color-ink);
-  font-weight: 600;
-  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   scroll-margin-top: 5rem;
 }
 
 .prose h2 {
   margin-top: 3rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--color-border);
-  font-size: 1.5rem;
+  font-size: 1.75rem;
 }
 
 .prose h3 {
@@ -130,7 +140,6 @@ body {
 .prose h3[id^="why-this-can"] {
   border-left: 2px solid var(--color-threshold);
   padding-left: 0.75rem;
-  color: var(--color-threshold);
 }
 
 .prose a {
@@ -207,22 +216,19 @@ body {
 
 .prose th,
 .prose td {
-  border: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
   padding: 0.5rem 0.75rem;
   text-align: left;
   vertical-align: top;
 }
 
 .prose th {
-  background: var(--color-panel-hi);
-  color: var(--color-ink);
-  font-weight: 500;
+  border-bottom-color: var(--color-ink);
+  color: var(--color-muted);
+  font-weight: 400;
   white-space: nowrap;
 }
 
-.prose tbody tr:nth-child(even) {
-  background: var(--color-panel);
-}
 
 /* ---- code blocks ----------------------------------------------------------
    Shiki (built into Astro) emits an inline background-color on .astro-code;
@@ -230,8 +236,7 @@ body {
 
 pre.astro-code {
   background: var(--color-panel) !important;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
+  border-radius: 6px;
   padding: 1rem 1.1rem;
   overflow-x: auto;
   font-size: 0.8125rem;

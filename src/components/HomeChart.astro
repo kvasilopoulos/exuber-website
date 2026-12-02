@@ -1,0 +1,48 @@
+---
+// The series and its BSADF sequence against the 95% critical value, drawn at
+// build time from src/data/home-chart.json (scripts/home_chart.R). The
+// shaded span is the episode datestamp() returns.
+import d from "../data/home-chart.json";
+
+const W = 720, H = 320, GAP = 26;
+const L = 14, R = 12, T = 10, B = 24;
+const n = d.y.length;
+const first = n - d.bsadf.length + 1; // bsadf starts after the minimum window
+const ep = d.episodes[0];
+
+const ph = (H - T - B - GAP) * 0.55;
+const bh = H - T - B - GAP - ph;
+const b0 = T + ph + GAP;
+const x = (i: number) => L + ((i - 1) / (n - 1)) * (W - L - R);
+const [ylo, yhi] = [Math.min(...d.y), Math.max(...d.y)];
+const py = (v: number) => T + ph - ((v - ylo) / (yhi - ylo)) * ph;
+const blo = Math.min(...d.bsadf, ...d.cv95);
+const bhi = Math.max(...d.bsadf, ...d.cv95);
+const by = (v: number) => b0 + bh - ((v - blo) / (bhi - blo)) * bh;
+const path = (vals: number[], start: number, f: (v: number) => number) =>
+  "M" + vals.map((v, k) => `${x(start + k).toFixed(1)},${f(v).toFixed(1)}`).join(" L");
+const ticks = [1, 20, 40, 60, 80, 100, 120].filter((t) => t <= n);
+---
+
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="hc-t hc-d" class="block h-auto w-full">
+  <title id="hc-t">radf() on a simulated series</title>
+  <desc id="hc-d">
+    The series grows explosively from observation {ep.start} to {ep.end}. Over the same span the BSADF
+    statistic is above its 95% critical value.
+  </desc>
+  {ep && [T, b0].map((top, i) => (
+    <rect x={x(ep.start)} y={top} width={x(ep.end) - x(ep.start)} height={i ? bh : ph} class="fill-explosive/10" />
+  ))}
+  <line x1={L} x2={W - R} y1={T + ph} y2={T + ph} class="stroke-border" />
+  <line x1={L} x2={W - R} y1={b0 + bh} y2={b0 + bh} class="stroke-border" />
+  <path d={path(d.y, 1, py)} fill="none" stroke-width="1.6" stroke-linejoin="round" class="stroke-ink" />
+  <path d={path(d.cv95, first, by)} fill="none" stroke-width="1.2" stroke-dasharray="4 3" class="stroke-threshold" />
+  <path d={path(d.bsadf, first, by)} fill="none" stroke-width="1.8" stroke-linejoin="round" class="stroke-explosive" />
+  <g class="fill-muted font-mono text-[11px]">
+    {ticks.map((t) => <text x={x(t)} y={H - 6} text-anchor="middle">{t}</text>)}
+    <text x={L + 4} y={T + 12}>series</text>
+    <text x={L + 4} y={b0 + 12}>bsadf</text>
+    <text x={W - R} y={by(d.cv95[d.cv95.length - 1]) - 6} text-anchor="end">95% critical value</text>
+    {ep && <text x={x(ep.start) + 4} y={T + 12} class="fill-explosive">{ep.start} to {ep.end}</text>}
+  </g>
+</svg>

@@ -26,7 +26,7 @@ const { title, description } = Astro.props;
   <body class="min-h-screen antialiased">
     <a
       href="#main"
-      class="sr-only rounded border border-border bg-void px-3 py-2 font-mono text-xs focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50"
+      class="sr-only rounded border border-border bg-void px-3 py-2 text-sm focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50"
     >
       Skip to content
     </a>
@@ -47,7 +47,7 @@ const { title, description } = Astro.props;
         button.type = "button";
         button.textContent = "Copy";
         button.className =
-          "rounded border border-border bg-void px-2 py-1 font-mono text-[10px] uppercase tracking-wide text-muted hover:text-ink";
+          "rounded border border-border bg-void px-2 py-0.5 text-xs text-muted hover:text-ink";
         button.addEventListener("click", async () => {
           await navigator.clipboard.writeText(pre.textContent ?? "");
           button.textContent = "Copied";

@@ -1,0 +1,193 @@
+---
+// One method family: its name and question, the Guide / Functions /
+// Replication tabs, then the page body beside a rail with this page's
+// headings, the family's guide pages and its main functions.
+import "katex/dist/katex.min.css";
+import type { MarkdownHeading } from "astro";
+import Base from "./Base.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import { bySlug, mainFunctions, type Tab } from "../families";
+
+interface Props {
+  family: string;
+  tab: Tab;
+  /** Title of this guide page when the family has more than one. */
+  pageTitle?: string;
+  description?: string;
+  headings?: MarkdownHeading[];
+}
+const { family: slug, tab, pageTitle, description, headings = [] } = Astro.props;
+const f = bySlug(slug);
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+
+const tabs: { id: Tab; label: string; href: string }[] = [
+  { id: "guide", label: "Guide", href: `/${f.slug}` },
+  { id: "functions", label: "Functions", href: `/${f.slug}/functions` },
+  { id: "replication", label: "Replication", href: `/${f.slug}/replication` },
+];
+const toc = headings.filter((h) => h.depth === 2);
+const fns = mainFunctions(f);
+const shown = fns.slice(0, 8);
+
+// Multi-page guides read in order, so the previous and next links follow it.
+const at = tab === "guide" ? f.guide.findIndex((g) => g.href === path) : -1;
+const prev = at > 0 ? f.guide[at - 1] : undefined;
+const next = at >= 0 ? f.guide[at + 1] : undefined;
+
+const title = tab === "guide" ? (pageTitle ?? f.label) : `${f.label}: ${tabs.find((t) => t.id === tab)!.label}`;
+---
+
+<Base title={`${title} | exuber`} description={description ?? f.blurb}>
+  <Nav />
+  <div class="mx-auto max-w-6xl px-6">
+    <header class="pt-12 sm:pt-14">
+      <p class="text-[15px] text-muted">{f.question}</p>
+      <h1 class="mt-2 text-5xl font-bold tracking-tight text-ink sm:text-6xl">{f.label}</h1>
+      <p class="mt-5 max-w-[52ch] text-lg leading-relaxed text-muted">{f.blurb}</p>
+      <nav aria-label={`${f.label} sections`} class="mt-8 flex gap-7 border-b border-border text-base">
+        {
+          tabs.map((t) => (
+            <a
+              href={t.href}
+              aria-current={t.id === tab ? "page" : undefined}
+              class="pb-3 text-muted transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-explosive)]"
+            >
+              {t.label}
+            </a>
+          ))
+        }
+      </nav>
+    </header>
+
+    <div class="grid gap-x-16 gap-y-12 py-12 lg:grid-cols-[minmax(0,1fr)_15rem]">
+      <main id="main" class="min-w-0">
+        {
+          f.guide.length > 1 && tab === "guide" && pageTitle && (
+            <h2 class="mb-8 text-3xl font-bold tracking-tight text-ink">{pageTitle}</h2>
+          )
+        }
+        <slot />
+        {
+          (prev || next) && (
+            <nav aria-label="Guide pages" class="mt-16 grid gap-4 border-t border-border pt-6 sm:grid-cols-2">
+              {prev ? (
+                <a href={prev.href} class="rounded-md border border-border p-4 transition-colors hover:border-ink">
+                  <span class="text-sm text-muted">Previous</span>
+                  <span class="mt-1 block text-ink">{prev.label}</span>
+                </a>
+              ) : <span />}
+              {next && (
+                <a href={next.href} class="rounded-md border border-border p-4 text-right transition-colors hover:border-ink sm:col-start-2">
+                  <span class="text-sm text-muted">Next</span>
+                  <span class="mt-1 block text-ink">{next.label}</span>
+                </a>
+              )}
+            </nav>
+          )
+        }
+      </main>
+
+      <aside aria-label={`In ${f.label}`} class="space-y-9 text-[15px] lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
+        {
+          f.guide.length > 1 && (
+            <div>
+              <p class="mb-2 font-medium text-ink">Guide pages</p>
+              <ul>
+                {f.guide.map((g) => (
+                  <li>
+                    <a
+                      href={g.href}
+                      aria-current={tab === "guide" && g.href === path ? "page" : undefined}
+                      class="block py-1 text-muted transition-colors hover:text-ink aria-[current=page]:text-explosive"
+                    >
+                      {g.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+        {
+          toc.length > 1 && (
+            <nav data-toc aria-label="On this page">
+              <p class="mb-2 font-medium text-ink">On this page</p>
+              <ul class="border-l border-border">
+                {toc.map((h) => (
+                  <li>
+                    <a
+                      href={`#${h.slug}`}
+                      data-toc-link={h.slug}
+                      class="-ml-px block border-l border-transparent py-1 pl-3 leading-snug text-muted transition-colors hover:text-ink"
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+        {
+          tab !== "functions" && shown.length > 0 && (
+            <div>
+              <p class="mb-2 font-medium text-ink">Functions</p>
+              <ul>
+                {shown.map((e) => (
+                  <li>
+                    <a href={`/reference/${e.topic}`} class="block py-1 font-mono text-sm text-muted transition-colors hover:text-explosive">
+                      {e.name}()
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              {fns.length > shown.length && (
+                <a href={`/${f.slug}/functions`} class="mt-2 inline-block text-sm text-ink underline decoration-border underline-offset-4 hover:decoration-explosive">
+                  All {fns.length} functions
+                </a>
+              )}
+            </div>
+          )
+        }
+        {
+          tab !== "replication" && (
+            <p class="border-l-2 border-explosive pl-4 text-muted">
+              The <a href={`/${f.slug}/replication`} class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive">replication note</a> sets
+              the source papers' numbers beside ours, with the scripts that produce them.
+            </p>
+          )
+        }
+      </aside>
+    </div>
+  </div>
+  <Footer />
+</Base>
+
+<script>
+  // Scroll-spy for the rail: mark the heading nearest the top of the viewport.
+  const links = new Map<string, HTMLElement>(
+    [...document.querySelectorAll<HTMLElement>("[data-toc-link]")].map((a) => [a.dataset.tocLink!, a]),
+  );
+  if (links.size) {
+    const visible = new Set<string>();
+    const paint = () => {
+      const active = [...links.keys()].find((id) => visible.has(id));
+      links.forEach((a, id) => {
+        a.classList.toggle("border-explosive", id === active);
+        a.classList.toggle("text-ink", id === active);
+      });
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id);
+        paint();
+      },
+      { rootMargin: "-80px 0px -70% 0px" },
+    );
+    links.forEach((_, id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+  }
+</script>

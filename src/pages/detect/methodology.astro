@@ -1,7 +1,7 @@
 ---
-import DocsLayout from "../../layouts/DocsLayout.astro";
 import Math from "../../components/Math.astro";
-import { guideSection, beyondPsySection, slugify } from "../../sidebars";
+import FamilyLayout from "../../layouts/FamilyLayout.astro";
+import { slugify } from "../../sidebars";
 
 const tests = [
   {
@@ -42,12 +42,12 @@ const headings = [
 ];
 ---
 
-<DocsLayout
-  eyebrow="Introduction"
-  title="Methodology"
+<FamilyLayout
+  family="detect"
+  tab="guide"
+  pageTitle="Methodology"
   description="An asset price is explosive when it grows faster than a random walk can explain, which means the autoregressive root of the series exceeds one. This is the signature of an inflating bubble and it can be tested directly. Run the same right-tailed unit-root regression over many windows and note where the statistic crosses its critical value."
   headings={headings}
-  sidebar={[guideSection(), await beyondPsySection()]}
 >
   <section class="flex flex-col gap-14">
     {tests.map((t, i) => (
@@ -58,7 +58,7 @@ const headings = [
         </div>
         <div>
           <h2 class="font-display text-2xl text-ink">{t.name}</h2>
-          <p class="mt-1 font-mono text-[11px] uppercase tracking-wide text-muted">{t.window}</p>
+          <p class="mt-1 text-sm text-muted">{t.window}</p>
           <div class="mt-4 overflow-x-auto rounded border border-border bg-panel px-4 py-3 text-ink">
             <Math tex={t.tex} display />
           </div>
@@ -69,7 +69,7 @@ const headings = [
   </section>
 
   <section id="the-recursive-window" class="scroll-mt-24 border-t border-border pt-14 mt-14">
-    <p class="font-mono text-xs uppercase tracking-widest text-muted">The recursive window</p>
+    <p class="text-sm font-medium text-muted">The recursive window</p>
     <h2 class="mt-4 font-display text-3xl text-ink">Where r₁ and r₂ live.</h2>
     <p class="mt-6 max-w-xl text-sm leading-relaxed text-muted">
       r₀ is the minimum window fraction. If the window is shorter than this, the ADF regression has
@@ -103,7 +103,7 @@ const headings = [
   </section>
 
   <section id="date-stamping" class="scroll-mt-24 border-t border-border pt-14 mt-14">
-    <p class="font-mono text-xs uppercase tracking-widest text-muted">Date-stamping</p>
+    <p class="text-sm font-medium text-muted">Date-stamping</p>
     <h2 class="mt-4 font-display text-3xl text-ink">From a statistic to a calendar date.</h2>
     <p class="mt-6 max-w-xl text-sm leading-relaxed text-muted">
       Plot BSADF(r₂) against its critical value (which is specific to each r₂) over the whole
@@ -118,10 +118,10 @@ const headings = [
       estimators that date origination and collapse more precisely (Harvey, Leybourne &amp; Sollis;
       Harvey, Leybourne &amp; Whitehouse; Pang, Du &amp; Chong; Kejriwal, Nguyen &amp; Perron),
       confidence intervals for the explosive root itself, and recovery dating. These are described
-      under <a href="/replication/dating-and-root-inference" class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive">dating and root inference</a>.
+      under <a href="/date/replication" class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive">dating and root inference</a>.
     </p>
     <p class="mt-6 max-w-xl text-sm leading-relaxed text-muted">
-      Next, read about <a href="/guide/critical-values" class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive">the two settings and where the critical values come from</a>.
+      Next, read about <a href="/detect/critical-values" class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive">the two settings and where the critical values come from</a>.
     </p>
   </section>
-</DocsLayout>
+</FamilyLayout>

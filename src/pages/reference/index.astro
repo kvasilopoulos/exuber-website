@@ -1,4 +1,5 @@
 ---
+import { noteHref } from "../../families";
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import reference from "../../data/reference.json";
 import extra from "../../data/reference-extra.json";
@@ -26,7 +27,7 @@ const topicPages: Record<string, unknown> = reference.topics;
       motivated them.
     </p>
     <details class="mt-4">
-    <summary class="cursor-pointer font-mono text-[11px] uppercase tracking-wide text-muted hover:text-ink">
+    <summary class="cursor-pointer text-sm text-muted hover:text-ink">
       Naming conventions, and which generics work where
     </summary>
     <p class="mt-4">
@@ -89,10 +90,10 @@ const topicPages: Record<string, unknown> = reference.topics;
             {group.desc && <p class="mt-1.5 text-sm leading-relaxed text-muted">{group.desc}</p>}
             {group.replication && (
               <a
-                href={`/replication/${group.replication}`}
-                class="mt-2 inline-block font-mono text-[11px] uppercase tracking-wide text-explosive underline decoration-border underline-offset-4 hover:decoration-explosive"
+                href={noteHref(group.replication)}
+                class="mt-2 inline-block text-sm text-explosive underline decoration-border underline-offset-4 hover:decoration-explosive"
               >
-                Replication record →
+                Replication record
               </a>
             )}
           </div>
@@ -101,7 +102,7 @@ const topicPages: Record<string, unknown> = reference.topics;
               {sec.subtitle && (
                 <h3
                   id={slugify(`${group.title} ${sec.subtitle}`)}
-                  class="scroll-mt-24 font-mono text-[11px] uppercase tracking-wide text-muted"
+                  class="scroll-mt-24 text-sm text-muted"
                 >
                   {sec.subtitle}
                 </h3>
@@ -146,14 +147,14 @@ const topicPages: Record<string, unknown> = reference.topics;
             <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">{data.note}</p>
             <a
               href={data.repo}
-              class="mt-2 inline-block font-mono text-[11px] uppercase tracking-wide text-muted underline decoration-border underline-offset-4 hover:text-ink"
+              class="mt-2 inline-block text-sm text-muted underline decoration-border underline-offset-4 hover:text-ink"
             >
-              {data.repo.replace("https://github.com/", "")} →
+              {data.repo.replace("https://github.com/", "")}
             </a>
           </div>
           {data.groups.map((group) => (
             <div class="mt-6">
-              <p class="font-mono text-[11px] uppercase tracking-wide text-muted">{group.title}</p>
+              <p class="text-sm text-muted">{group.title}</p>
               <ul class="mt-1 divide-y divide-border">
                 {group.entries.map((e) => (
                   <li class="grid gap-1 py-2.5 sm:grid-cols-[15rem_minmax(0,1fr)] sm:gap-4">
@@ -172,7 +173,7 @@ const topicPages: Record<string, unknown> = reference.topics;
   {
     reference.ungrouped.length > 0 && (
       <p class="mt-14 border-t border-border pt-6 text-xs leading-relaxed text-muted">
-        <span class="font-mono uppercase tracking-wide">Not indexed.</span> {reference.ungrouped.length}{" "}
+        <span class="font-mono">Not indexed.</span> {reference.ungrouped.length}{" "}
         exports are documented under an aliased topic and so have no row of their own:{" "}
         {reference.ungrouped.map((n) => (
           <code class="font-mono">{n} </code>
