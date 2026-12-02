@@ -1,10 +1,12 @@
-// Single source of truth for the header. Active state is derived from the
-// pathname, so adding a page here is the only edit needed.
+// The header lists the method families (src/families.ts) and then the
+// reference. Active state is derived from the pathname.
+import { families } from "./families";
+
 export const links = [
-  { href: "/guide", label: "Guide" },
-  { href: "/replication", label: "Replication" },
-  { href: "/reference", label: "Reference" },
+  ...families.map((f) => ({ href: `/${f.slug}`, label: f.label })),
 ];
+
+export const utility = [{ href: "/reference", label: "Reference" }];
 
 export const repo = "https://github.com/kvasilopoulos/exuber";
 

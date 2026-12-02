@@ -1,4 +1,5 @@
 ---
+import { noteHref } from "../../families";
 import { getCollection } from "astro:content";
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import scripts from "../../data/replication-scripts.json";
@@ -35,7 +36,7 @@ const link = "text-ink underline decoration-border underline-offset-4 hover:deco
   <section class="max-w-2xl space-y-4 text-sm leading-relaxed text-muted">
     <p>
       This section is for readers who want to check the work. If you want to run the methods on
-      your own data, the <a href="/guide" class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive">guide</a>
+      your own data, the <a href="/detect" class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive">guide</a>
       is the better place to start.
     </p>
     <p>
@@ -57,8 +58,8 @@ const link = "text-ink underline decoration-border underline-offset-4 hover:deco
       <section>
         <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-border pb-3">
           <h2 id={f.id} class="scroll-mt-24 font-display text-xl text-ink">{f.title}</h2>
-          <a href={`/replication/${f.id}`} class="font-mono text-[11px] uppercase tracking-wide text-muted transition-colors hover:text-ink">
-            Full notes &amp; scripts →
+          <a href={noteHref(f.id)} class="text-sm text-muted transition-colors hover:text-ink">
+            Full notes &amp; scripts
           </a>
         </div>
         <ul class="divide-y divide-border">
@@ -72,7 +73,7 @@ const link = "text-ink underline decoration-border underline-offset-4 hover:deco
               </div>
               <p class="text-[13px] leading-snug text-muted">{r.check || "Unit tests"}</p>
               <div>
-                <span class={`inline-block rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide ${chip[r.kind]}`}>{r.verdict}</span>
+                <span class={`inline-block rounded-full border px-2 py-0.5 text-sm ${chip[r.kind]}`}>{r.verdict}</span>
                 {r.kind !== "clean" && r.detail && <p class="mt-1.5 text-xs leading-snug text-muted">{r.detail}</p>}
               </div>
             </li>
@@ -91,7 +92,7 @@ const link = "text-ink underline decoration-border underline-offset-4 hover:deco
     <ul class="mt-6 divide-y divide-border border-y border-border">
       {pages.map((p) => (
         <li>
-          <a href={`/replication/${p.id}`} class="grid gap-1 py-3 transition-colors hover:bg-panel sm:grid-cols-[16rem_minmax(0,1fr)] sm:gap-4">
+          <a href={noteHref(p.id)} class="grid gap-1 py-3 transition-colors hover:bg-panel sm:grid-cols-[16rem_minmax(0,1fr)] sm:gap-4">
             <span class="text-sm text-ink">{p.data.title}</span>
             <span class="text-sm leading-snug text-muted">{p.data.blurb}</span>
           </a>

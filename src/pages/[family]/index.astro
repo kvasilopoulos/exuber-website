@@ -1,0 +1,24 @@
+---
+// The Guide tab of a family whose guide is one page knitted from a vignette.
+// Detect has hand-written guide pages and its own routes under detect/.
+import { getEntry, render } from "astro:content";
+import FamilyLayout from "../../layouts/FamilyLayout.astro";
+import { families } from "../../families";
+
+export function getStaticPaths() {
+  return families
+    .filter((f) => f.slug !== "detect")
+    .map((f) => ({ params: { family: f.slug }, props: { slug: f.slug, id: f.guide[0].id! } }));
+}
+
+const { slug, id } = Astro.props;
+const page = await getEntry("guide", id);
+if (!page) throw new Error(`no guide page "${id}"`);
+const { Content, headings } = await render(page);
+---
+
+<FamilyLayout family={slug} tab="guide" pageTitle={page.data.title} description={page.data.blurb} headings={headings}>
+  <article class="prose">
+    <Content />
+  </article>
+</FamilyLayout>

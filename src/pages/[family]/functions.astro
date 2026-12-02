@@ -1,0 +1,41 @@
+---
+// The Functions tab: the family's entries from the reference index, in
+// pkgdown order, each linking to its full documentation.
+import FamilyLayout from "../../layouts/FamilyLayout.astro";
+import { families, bySlug, familySections } from "../../families";
+import { slugify } from "../../sidebars";
+
+export function getStaticPaths() {
+  return families.map((f) => ({ params: { family: f.slug } }));
+}
+
+const f = bySlug(Astro.params.family!);
+const sections = familySections(f);
+const headings = sections.map((s) => ({ depth: 2, slug: slugify(s.title), text: s.title }));
+---
+
+<FamilyLayout family={f.slug} tab="functions" headings={headings}>
+  <div class="space-y-14">
+    {
+      sections.map((s) => (
+        <section id={slugify(s.title)} class="scroll-mt-24">
+          <h2 class="text-2xl font-bold tracking-tight text-ink">{s.title}</h2>
+          {s.desc && <p class="mt-3 max-w-[64ch] leading-relaxed text-muted">{s.desc}</p>}
+          <ul class="mt-5 border-t border-ink">
+            {s.entries.map((e) => (
+              <li>
+                <a
+                  href={`/reference/${e.topic}`}
+                  class="grid gap-1 border-b border-border py-3.5 transition-colors hover:bg-panel sm:grid-cols-[16rem_minmax(0,1fr)] sm:gap-6"
+                >
+                  <code class="font-mono text-[15px] text-ink">{e.name}()</code>
+                  <span class="text-muted">{e.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</FamilyLayout>

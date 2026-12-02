@@ -1,9 +1,8 @@
 ---
 import { Code } from "astro:components";
-import DocsLayout from "../../layouts/DocsLayout.astro";
 import CodeTabs from "../../components/CodeTabs.astro";
 import { examples } from "../../data/suite";
-import { guideSection, beyondPsySection } from "../../sidebars";
+import FamilyLayout from "../../layouts/FamilyLayout.astro";
 
 const install = [
   {
@@ -51,29 +50,29 @@ const headings = [
 ];
 
 const choices = [
-  { q: "Is the variance of my series changing over time?", a: "Volatility-robustness tests", href: "/guide/volatility-robustness" },
-  { q: "I already believe there is a bubble. When did it start and end, and how fast did it grow?", a: "Dating and root inference", href: "/guide/dating" },
-  { q: "I want to be alerted as new data arrive.", a: "Real-time monitoring", href: "/guide/monitoring" },
-  { q: "Do two series bubble together, or does one spill into the other?", a: "Multivariate bubble tests", href: "/guide/multivariate" },
-  { q: "I want a test that does not rely on the recursive ADF.", a: "Alternative paradigms", href: "/guide/alternatives" },
-  { q: "I want to study the size or power of a test, or generate example data.", a: "Simulating bubbles", href: "/guide/simulation" },
+  { q: "Is the variance of my series changing over time?", a: "Volatility-robustness tests", href: "/volatility" },
+  { q: "I already believe there is a bubble. When did it start and end, and how fast did it grow?", a: "Dating and root inference", href: "/date" },
+  { q: "I want to be alerted as new data arrive.", a: "Real-time monitoring", href: "/monitor" },
+  { q: "Do two series bubble together, or does one spill into the other?", a: "Multivariate bubble tests", href: "/panel" },
+  { q: "I want a test that does not rely on the recursive ADF.", a: "Alternative paradigms", href: "/alternatives" },
+  { q: "I want to study the size or power of a test, or generate example data.", a: "Simulating bubbles", href: "/simulate" },
 ];
 const link = "text-ink underline decoration-border underline-offset-4 hover:decoration-explosive";
 ---
 
-<DocsLayout
-  eyebrow="Introduction"
-  title="Getting started"
+<FamilyLayout
+  family="detect"
+  tab="guide"
+  pageTitle="Getting started"
   description="Install exuber in R, Python or C++, run a bubble test on simulated data, and read the result. The next two pages explain what the test does and which settings change it."
   headings={headings}
-  sidebar={[guideSection(), await beyondPsySection()]}
 >
   <section id="install" class="scroll-mt-24">
     <h2 class="font-display text-2xl text-ink">Install</h2>
     <div class="mt-6 space-y-8">
       {install.map((i) => (
         <div>
-          <p class="font-mono text-[11px] uppercase tracking-wide text-muted">{i.label}</p>
+          <p class="text-sm text-muted">{i.label}</p>
           <div class="mt-2 text-[13px]"><Code theme="github-light" code={i.code} lang={i.lang as "r" | "sh"} /></div>
           <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{i.note}</p>
         </div>
@@ -100,7 +99,7 @@ const link = "text-ink underline decoration-border underline-offset-4 hover:deco
       ))}
     </ul>
     <p class="mt-8 max-w-2xl text-sm leading-relaxed text-muted">
-      Next, read about <a href="/guide/methodology" class={link}>what ADF, SADF, GSADF and BSADF test</a>.
+      Next, read about <a href="/detect/methodology" class={link}>what ADF, SADF, GSADF and BSADF test</a>.
     </p>
   </section>
 
@@ -122,4 +121,4 @@ const link = "text-ink underline decoration-border underline-offset-4 hover:deco
       for readers who want to check the work.
     </p>
   </section>
-</DocsLayout>
+</FamilyLayout>

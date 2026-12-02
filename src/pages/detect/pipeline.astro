@@ -1,0 +1,13 @@
+---
+import { getEntry, render } from "astro:content";
+import FamilyLayout from "../../layouts/FamilyLayout.astro";
+
+const page = (await getEntry("guide", "pipeline"))!;
+const { Content, headings } = await render(page);
+---
+
+<FamilyLayout family="detect" tab="guide" pageTitle={page.data.title} description={page.data.blurb} headings={headings}>
+  <article class="prose">
+    <Content />
+  </article>
+</FamilyLayout>
