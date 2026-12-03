@@ -7,7 +7,6 @@ import chart from "../data/home-chart.json";
 import { families, mainFunctions } from "../families";
 import { suite } from "../data/suite";
 
-const gsadf = chart.summary.find((s) => s.stat === "gsadf")!;
 const ep = chart.episodes[0];
 const pad = (v: string | number, w: number) => String(v).padStart(w);
 const summaryOut = [
@@ -40,29 +39,29 @@ const state: Record<string, string> = { core: "Core", stable: "Stable", early: "
 >
   <Nav />
   <main id="main" class="mx-auto max-w-6xl px-6">
-    <section class="grid items-center gap-14 py-14 sm:py-18 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <section class="grid gap-12 py-14 sm:py-18 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-14">
       <div>
-        <h1 class="text-5xl leading-[1.02] font-bold tracking-tight text-ink sm:text-7xl">Find the bubble, then date it.</h1>
-        <p class="mt-6 max-w-[30ch] text-xl leading-relaxed text-muted">
-          Recursive right-tailed unit root tests for time series, in R, Python and C++.
+        <h1 class="text-[clamp(2rem,10.5vw,2.6rem)] leading-[1.02] font-bold tracking-tight text-ink sm:text-7xl lg:text-[3rem] xl:text-[3.6rem]">Find the bubble,<br /> then date it.</h1>
+        <p class="mt-6 max-w-[34ch] text-xl leading-relaxed text-ink">
+          Find out whether a price series has gone through a bubble, and when it started and ended.
+        </p>
+        <p class="mt-3 max-w-[44ch] text-[15px] leading-relaxed text-muted">
+          Recursive right-tailed unit root tests in R, Python and C++.
         </p>
         <dl class="mt-8 divide-y divide-border border-y border-border font-mono text-[15px]">
-          <div class="flex gap-4 py-2.5"><dt class="w-16 font-sans text-sm text-muted">R</dt><dd>install.packages("exuber")</dd></div>
-          <div class="flex gap-4 py-2.5"><dt class="w-16 font-sans text-sm text-muted">Python</dt><dd>pip install pyexuber</dd></div>
+          <div class="flex gap-4 py-2.5"><dt class="w-16 shrink-0 font-sans text-sm leading-6 text-muted">R</dt><dd class="min-w-0">install.packages("exuber")</dd></div>
+          <div class="flex gap-4 py-2.5"><dt class="w-16 shrink-0 font-sans text-sm leading-6 text-muted">Python</dt><dd class="min-w-0">pip install pyexuber</dd></div>
         </dl>
         <div class="mt-8 flex flex-wrap gap-3">
-          <a href="/detect" class="rounded-md border border-ink bg-ink px-5 py-2.5 font-medium text-void transition-colors hover:border-explosive hover:bg-explosive">Get started</a>
+          <a href="/start" class="rounded-md border border-ink bg-ink px-5 py-2.5 font-medium text-void transition-colors hover:border-explosive hover:bg-explosive">Get started</a>
           <a href="/reference" class="rounded-md border border-ink px-5 py-2.5 font-medium text-ink transition-colors hover:bg-panel">Browse the reference</a>
         </div>
       </div>
-      <figure>
-        <HomeChart />
-        <figcaption class="mt-3 max-w-[62ch] text-sm leading-relaxed text-muted">
-          <code class="font-mono">radf()</code> on <code class="font-mono">{chart.call.sim}</code>. GSADF is
-          {gsadf.tstat.toFixed(2)} against a 95% critical value of {gsadf.cv95.toFixed(2)}, and
-          <code class="font-mono">datestamp()</code> finds one episode, from observation {ep.start} to {ep.end}.
-        </figcaption>
-      </figure>
+      <div>
+        <HomeChart W={720} H={500} class="hidden lg:block" />
+        <HomeChart W={720} H={280} class="hidden sm:block lg:hidden" />
+        <HomeChart W={480} H={260} class="sm:hidden" />
+      </div>
     </section>
 
     <section class="border-t border-border py-18">
@@ -91,7 +90,7 @@ summary(rsim, cv)</pre>
       <h2 class="text-3xl tracking-tight text-ink sm:text-4xl">Start from the question you have.</h2>
       <ul class="mt-8 border-t border-ink">
         {
-          families.map((f) => (
+          families.filter((f) => f.section !== "workflow").map((f) => (
             <li>
               <a
                 href={`/${f.slug}`}
