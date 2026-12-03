@@ -1,0 +1,13 @@
+=== Cross-check radf_sign_cv() at EXACT finite T=100, vs paper's own T=100 table row ===
+(avoids T->Inf convergence ambiguity -- paper documents sPSY converges slowly)
+Paper T=100: sPWY (10%,5%,1%) = (2.470, 2.859, 3.656); sPSY = (4.381, 5.578, 13.056)
+
+Simulated sadf_cv (-> sPWY): 2.377478 2.756421 3.582555 
+Simulated gsadf_cv (-> sPSY): 4.246119 4.803223 12.01136 
+
+=== Also T=200 for a second data point ===
+Paper T=200: sPWY = (2.405, 2.735, 3.434); sPSY = (3.469, 3.901, 4.957)
+Simulated sadf_cv (-> sPWY): 2.337273 2.665323 3.402712 
+Simulated gsadf_cv (-> sPSY): 3.481607 3.900092 4.924534 
+
+[exit status 0, 92 s]

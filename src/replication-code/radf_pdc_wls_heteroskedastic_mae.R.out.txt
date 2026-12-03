@@ -1,0 +1,21 @@
+Per-seed errors (first 10 rows):
+      ols_orig_err ols_coll_err wls_orig_err wls_coll_err
+ [1,]           -1           -1           -1           -1
+ [2,]           -1           -1           -1           -1
+ [3,]           -1           -1           -1           -1
+ [4,]           -1           -1           -1           -1
+ [5,]         -138           -1           -1           -1
+ [6,]           -1           -1           -1           -1
+ [7,]           -1           -1           -1           -1
+ [8,]           -1           -1           -1           -1
+ [9,]         -123           -1           -1           -1
+[10,]           -1           -1           -1           -1
+
+Mean absolute error across 40 seeds:
+ols_orig_err ols_coll_err wls_orig_err wls_coll_err 
+      13.050        1.000        2.325        1.000 
+
+Origination MAE: OLS=13.05  WLS=2.33  (WLS better if smaller)
+Collapse MAE:     OLS=1.00  WLS=1.00  (WLS better if smaller)
+
+[exit status 0, 75 s]

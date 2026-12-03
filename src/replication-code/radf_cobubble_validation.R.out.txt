@@ -1,0 +1,20 @@
+=== 1. Formula check: coexplosive_stat() vs independent brute-force loop ===
+package S=0.13798035  brute S=0.13798035  diff=2.78e-17
+OK: exact match
+
+=== 2. Size under H0, homoskedastic errors (should be near nominal 5%) ===
+Empirical size (homoskedastic, 100 reps): 0.060 (nominal 0.05)
+
+=== 3. Size under H0, heteroskedastic errors (tests the wild bootstrap's whole point) ===
+Empirical size (heteroskedastic, 100 reps): 0.050 (nominal 0.05)
+
+=== 4. Power under H1: y and x are NOT co-explosive (independent explosive episodes) ===
+Empirical power (H1, independent explosive episodes, 60 reps): 1.000 (should be high)
+
+=== 5. Lag recovery: true lag = 3, does coexplosive_select_lag() find it? ===
+Estimated lags across 20 seeds (true = 3):
+lags_est
+ 3 
+20 
+
+[exit status 0, 77 s]

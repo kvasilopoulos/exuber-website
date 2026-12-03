@@ -1,0 +1,22 @@
+=== 1. lag_select()/adf_res(): deterministic (no RNG), bit-for-bit reference ===
+lag_select(y, 'aic', max_lag=5): 5 
+lag_select(y, 'bic', max_lag=5): 4 
+adf_res(y, adflag=2, type='fixed')$beta: -0.2766891117 -0.0510771847 0.0954335649 
+adf_res(...)$res[1:5]: -1.1659634957 1.5303078394 -0.4672254328 1.4401135170 1.0583623423 
+adf_res(...)$res length: 37 
+
+=== 2. radf_wb_ps_cv(): structural + shape checks ===
+(bootstrap draws use R's own RNG, not comparable bit-for-bit to a
+ numpy Generator port -- this checks shape/monotonicity/sanity only)
+class: radf_cv,wb_cv,list 
+adf_cv dim: 1 3 
+gsadf_cv dim: 1 3 
+bsadf_cv dim: 29 3 1 
+gsadf_cv monotonic (90 <= 95 <= 99): TRUE 
+
+=== 3. tb (training-window) mode: badf/bsadf collapse to repeated sadf/gsadf ===
+badf_cv dim (expect 29 x 3 x 1): 29 3 1 
+badf_cv[1,,1] == sadf_cv[1,]: TRUE 
+bsadf_cv[1,,1] == gsadf_cv[1,]: TRUE 
+
+[exit status 0, 34 s]

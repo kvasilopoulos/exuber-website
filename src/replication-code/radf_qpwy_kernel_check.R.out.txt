@@ -1,0 +1,10 @@
+--- 2. path maximum, same series, both kernels (QPWY n = 100) ---
+gaussian tau=0.5: mean max gauss 0.308, epan 0.325, cor 0.983
+gaussian tau=0.9: mean max gauss 0.469, epan 0.493, cor 0.970
+t3 tau=0.5: mean max gauss 0.407, epan 0.452, cor 0.985
+t3 tau=0.9: mean max gauss 0.950, epan 1.088, cor 0.975
+--- 3. size, QPWY n = 100, 60 series, B = 49: Gaussian vs Epanechnikov kernel ---
+t3 tau=0.9: size gauss 0.050 (cv 2.80), epan 0.067 (cv 3.24)
+gaussian tau=0.5: size gauss 0.017 (cv 1.37), epan 0.050 (cv 1.48)
+
+[exit status 0, 40511 s]

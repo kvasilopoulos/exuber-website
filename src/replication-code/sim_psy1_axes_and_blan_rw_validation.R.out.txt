@@ -1,0 +1,18 @@
+=== sim_psy1(e = ...): custom innovations replace rnorm(n-1, sd=sigma) ===
+y_zero_e finite: TRUE 
+y_zero_e != y_plain (e overrides rnorm): TRUE 
+
+=== sim_psy1(shifts = ...): one-period deterministic bump ===
+y_shift[10] - y_plain[10] (expect 100): 100 
+y_shift[1:9] == y_plain[1:9] (no effect before shift date): TRUE 
+
+=== sim_blan(type = 'rotermann_wilfling') ===
+theta: 0 1 1 1 
+u: 0.96467442,0.97837265,0.95143523,0.95254875 
+b: 0.10000000,0.10006889,0.09949661,0.09620385,0.09312891 
+
+=== sim_blan(type = 'rotermann_wilfling') via the real function ===
+b (real fn call): 0.10000000,0.10006889,0.09949661,0.09620385,0.09312891 
+matches hand-traced b: TRUE 
+
+[exit status 0, 52 s]

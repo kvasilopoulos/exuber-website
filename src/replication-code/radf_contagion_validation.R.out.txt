@@ -1,0 +1,24 @@
+=== 1. Fixed-window AR(1) coefficient sequence (eq. 1) vs. brute-force lm() ===
+t=60 closed-form=0.86227144 lm()=0.86227144 |diff|=7.77e-16
+t=80 closed-form=0.94982971 lm()=0.94982971 |diff|=4.44e-16
+t=100 closed-form=0.88850264 lm()=0.88850264 |diff|=3.33e-16
+t=130 closed-form=0.90365167 lm()=0.90365167 |diff|=6.55e-15
+t=150 closed-form=1.02393461 lm()=1.02393461 |diff|=4.44e-15
+
+=== 2. Nadaraya-Watson ratio (eq. 6) vs. manual weighted-least-squares ===
+fast=0.1100645023 manual=0.1100645023 |diff|=8.33e-17
+
+=== 3. LOOCV SSE (eq. 7) vs. manual leave-one-out double loop ===
+fast=0.1857532641 manual=0.1857532641 |diff|=0.00e+00
+
+=== 4. Bandwidth CV: interior optimum, SSE no worse than either H_T endpoint ===
+H_T: 0.1010153 0.6322333  h_opt: 0.2588259 
+SSE at h_opt: 0.1848113  SSE at H_T[1]: 0.2142169  SSE at H_T[2]: 0.1851806 
+
+=== 5. Directional sensible-behavior check: planted contagion vs. independent series ===
+mean range(delta2), planted contagion:  0.502765 
+mean range(delta2), independent series: 0.4241218 
+
+done
+
+[exit status 0, 96 s]

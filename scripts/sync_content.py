@@ -194,7 +194,7 @@ def sync_figures() -> None:
 def sync_replication_scripts() -> list[dict]:
     out_dir = WEB / "src" / "replication-code"
     if out_dir.exists():
-        for pattern in ("*.R", "*.py"):
+        for pattern in ("*.R", "*.py", "*.txt"):
             for f in out_dir.glob(pattern):
                 f.unlink()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -208,7 +208,11 @@ def sync_replication_scripts() -> list[dict]:
         seen.add(f.name)
         (out_dir / f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
         lang = "r" if f.suffix == ".R" else "python"
-        manifest.append({"family": family, "name": f.stem, "file": f.name, "lang": lang})
+        # Console output saved by docs/replication/run_all.sh, if the script has been run.
+        out = f.with_name(f.name + ".out.txt")
+        if out.exists():
+            (out_dir / out.name).write_text(out.read_text(encoding="utf-8", errors="replace"), encoding="utf-8")
+        manifest.append({"family": family, "name": f.stem, "file": f.name, "lang": lang, "output": out.exists()})
 
     data_dir = WEB / "src" / "data"
     data_dir.mkdir(parents=True, exist_ok=True)

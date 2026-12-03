@@ -1,0 +1,8 @@
+Homoskedastic case -- mean absolute error across 40 seeds:
+ols_orig_err ols_coll_err wls_orig_err wls_coll_err 
+       5.425        1.000        5.525        1.000 
+
+Origination MAE: OLS=5.42  WLS=5.53  (should be close -- no volatility signal to exploit)
+Collapse MAE:     OLS=1.00  WLS=1.00
+
+[exit status 0, 87 s]

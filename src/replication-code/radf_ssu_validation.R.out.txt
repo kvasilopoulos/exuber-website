@@ -1,0 +1,47 @@
+=== 1. Formula-exact: t^{omega,c} vs. brute-force lm() + manual cross-moment ===
+hi=50 fast=0.05088289 manual=0.05088289 |diff|=1.80e-16
+hi=80 fast=0.47168072 manual=0.47168072 |diff|=3.33e-16
+hi=120 fast=0.52125128 manual=0.52125128 |diff|=2.78e-15
+hi=149 fast=0.02239680 manual=0.02239680 |diff|=1.11e-16
+
+=== 2. Table I lookup ===
+sig_lvl=90 -> crit=2.90
+sig_lvl=95 -> crit=3.30
+sig_lvl=99 -> crit=4.20
+untabulated sig_lvl=80: ERROR (expected) 
+
+=== 3. minw matches psy_minw() (SSU's own r0 formula) ===
+minw: 20  psy_minw(120): 20 
+
+=== 4. Empirical false-alarm rate under H0 ===
+sig_lvl=90%  FA rate: 0.120 (nominal 0.10)
+sig_lvl=95%  FA rate: 0.090 (nominal 0.05)
+sig_lvl=99%  FA rate: 0.027 (nominal 0.01)
+
+=== 5. Detection power: stochastic-explosive-coefficient DGP (KN's own eq. 2 style) ===
+SSU power on stochastic-coefficient bubble DGP: 0.850
+
+=== 6. Detection power on a deterministic explosive DGP, vs. standard SADF ===
+SSU power: 0.800  SADF power: 0.900 (deterministic explosive DGP)
+
+=== 7. GSSU: windows off the sample start, and the sup over starts ===
+max|diff| lo > 0: 2.44e-15   gssu path max|diff|: 6.11e-15
+
+=== 8. CUSUM family: running max/min vs brute-force double loop ===
+max|diff| over cs/gcs/cssq/gcssq sup and inf: 8.88e-16
+
+=== 9. Empirical size at 5%, n = 200, 300 reps, all statistics ===
+  SSU  GSSU    UR   GUR    CS   GCS  CSSQ GCSSQ 
+0.067 0.060 0.050 0.057 0.043 0.047 0.023 0.037 
+
+=== 10. Power at 5%, n = 200, 100 reps: stochastic (a = 4) vs deterministic (a = 0) coefficient ===
+a = 4:
+  SSU  GSSU    UR   GUR    CS   GCS  CSSQ GCSSQ 
+ 0.90  0.97  0.87  0.96  0.01  0.01  0.85  0.78 
+a = 0:
+  SSU  GSSU    UR   GUR    CS   GCS  CSSQ GCSSQ 
+ 1.00  1.00  1.00  1.00  0.53  0.53  1.00  1.00 
+
+done
+
+[exit status 0, 463 s]

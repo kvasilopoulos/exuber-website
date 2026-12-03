@@ -16,7 +16,7 @@ const { Content } = await render(page);
 // Vite reads the vendored .R/.py files at build time. The markdown links to
 // the R scripts as #script-<name> anchors (Python: #script-<name>-py), so the
 // scripts are rendered below the prose.
-const sources = import.meta.glob<string>("../replication-code/*.{R,py}", {
+const sources = import.meta.glob<string>("../replication-code/*.{R,py,txt}", {
   query: "?raw",
   import: "default",
   eager: true,
@@ -24,7 +24,11 @@ const sources = import.meta.glob<string>("../replication-code/*.{R,py}", {
 
 const scripts = manifest
   .filter((s) => s.family === page.id)
-  .map((s) => ({ ...s, code: sources[`../replication-code/${s.file}`] ?? "" }))
+  .map((s) => ({
+    ...s,
+    code: sources[`../replication-code/${s.file}`] ?? "",
+    result: s.output ? (sources[`../replication-code/${s.file}.out.txt`] ?? "") : "",
+  }))
   .sort((a, b) => a.name.localeCompare(b.name) || (a.lang === "r" ? -1 : 1));
 const nPy = scripts.filter((s) => s.lang === "python").length;
 ---
@@ -54,6 +58,12 @@ const nPy = scripts.filter((s) => s.lang === "python").length;
               <div class="code-block border-t border-border">
                 <Code theme="github-light" code={s.code} lang={s.lang as "r" | "python"} />
               </div>
+              {s.result && (
+                <div class="border-t border-border">
+                  <p class="px-4 pt-3 font-mono text-xs uppercase tracking-wide text-muted">Result of the last run</p>
+                  <pre class="result overflow-x-auto px-4 pb-4 pt-2 font-mono text-xs leading-relaxed text-ink">{s.result}</pre>
+                </div>
+              )}
             </details>
           ))}
         </div>

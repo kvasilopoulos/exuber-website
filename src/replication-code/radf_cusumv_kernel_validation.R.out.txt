@@ -1,0 +1,20 @@
+=== 1. Formula check: one_sided_kernel_spot_vol() vs brute-force loop ===
+max abs diff (j > N only): 2.220446e-16 
+all j<=N equal to 1: TRUE 
+
+=== 2. Formula check: cusum_stat_path_kernel() vs independent brute-force ===
+max abs diff SV: 8.881784e-16 
+
+=== 3. Under HOMOSKEDASTIC H0: standard vs kernel CUSUM should have comparable (not necessarily identical) empirical false-alarm rates ===
+Standard CUSUM false-alarm rate (homoskedastic): 0.000
+Kernel CUSUMV false-alarm rate (homoskedastic):  0.000
+
+=== 4. Under HETEROSKEDASTIC H0: standard CUSUM should become OVERSIZED, kernel CUSUMV should stay controlled -- this is the paper's whole selling point ===
+Standard CUSUM false-alarm rate (heteroskedastic, vol jump 1->8): 0.083
+Kernel CUSUMV false-alarm rate (heteroskedastic, vol jump 1->8):  0.000
+
+=== 5. Detection power under a genuine post-training bubble (homoskedastic) ===
+Detection rate, standard: 0.300
+Detection rate, kernel:   0.367
+
+[exit status 0, 48 s]

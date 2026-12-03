@@ -1,0 +1,18 @@
+=== Critical-value replication vs Table I (T = 400, PSY_sigma) ===
+Published: 1.712 / 1.935 / 2.296 (10%/5%/1%)
+
+Independent run (n=400, nrep=800, seed=31415): 1.752 1.944 2.324 
+Abs. difference from published: 0.04 0.009 0.028 
+
+=== Consistency with radf_mc_cv() (Remark 3.2: T=Inf row should match
+    the standard homoskedastic GSADF null) ===
+radf_kp() null quantiles (n=300): 1.685 1.897 2.337 
+radf_mc_cv(300) quantiles:        1.893 2.131 2.65 
+
+=== Full test-kp.R suite ===
+kp: 
+radf_kp: ......
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+[exit status 0, 231 s]

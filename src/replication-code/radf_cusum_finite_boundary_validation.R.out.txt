@@ -1,0 +1,32 @@
+=== 1. Table lookup sanity checks (Homm & Breitung Table 8(i)) ===
+sig_lvl=95, n=100, k=2 (expect 1.51): 1.51 
+sig_lvl=95, n=100, k=10 (expect 3.36): 3.36 
+sig_lvl=90, n=20, k=2 (expect 0.81): 0.81 
+sig_lvl=93 correctly errors: 'sig_lvl' must be one of 90, 95, 99 for boundary = 'finite' (Homm & Breitung (2012)'s Table 8 only tabulates these significance levels). 
+
+=== 2. Basic run with boundary='finite' ===
+
+── monitor_cusum (T* = 75 / 150, b_alpha = 1.43) ───────────────────────────────
+
+   series  alarm  alarm_date
+  series1     NA        <NA>
+
+b_alpha used: 1.43 (vs asymptotic default 4.6)
+
+=== 3. False-alarm rate and detection power: asymptotic vs finite ===
+False-alarm rate, asymptotic: 0.000
+False-alarm rate, finite:     0.090
+
+Detection rate, asymptotic: 0.300
+Detection rate, finite:     0.367
+
+=== 4. boundary='finite' also works with type='kernel' (CUSUMV), ===
+    extending Corollary 1's shared-boundary result to the table ===
+
+── monitor_cusum (T* = 75 / 150, b_alpha = 1.43) ───────────────────────────────
+
+   series  alarm  alarm_date
+  series1     NA        <NA>
+
+
+[exit status 0, 39 s]

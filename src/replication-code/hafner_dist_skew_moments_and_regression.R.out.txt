@@ -1,0 +1,15 @@
+=== 1. Moment check: w = u/sqrt(2) + (v^2-1)/2 should have E[w]=0, E[w^2]=1, E[w^3]=1 ===
+E[w]=0.0006 (want 0)  E[w^2]=1.0037 (want 1)  E[w^3]=1.0174 (want 1)
+
+=== 2. Regression check: dist_rad=FALSE, dist_skew=FALSE unchanged (compare to git-committed behavior) ===
+OK: identical to pre-change default behavior
+
+=== 3. Error when both dist_rad and dist_skew are TRUE ===
+OK, errored: Only one of 'dist_rad' and 'dist_skew' may be TRUE. 
+
+=== 4. Empirical size under H0 with RIGHT-SKEWED, HETEROSKEDASTIC errors (Hafner's own setting) ===
+Empirical size, normal multiplier (dist_skew=FALSE): 0.000
+Empirical size, skewed multiplier (dist_skew=TRUE):  0.000
+(nominal 0.05; paper's own finding: undersized in small samples, bias grows with heteroskedasticity -- so well below 0.05 is expected and consistent with the source, not a red flag)
+
+[exit status 0, 282 s]

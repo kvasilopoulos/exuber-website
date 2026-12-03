@@ -1,0 +1,26 @@
+=== 1. hlw_local_to_global() arithmetic (window-local breakpoint
+     -> global i-index / date position) ===
+
+local_tau=5, s=21 -> i_index= 25  position= 26  (expect 25, 26)
+
+=== 2. Two genuine bubbles: window count + breakpoint accuracy (20 reps) ===
+(the PSY detection of step 1 can split a true episode into extra windows
+under noise, which HLW discuss; the full window-count distribution is
+reported)
+
+Window count distribution: 2=14, 3=5, 4=1 
+Reps with exactly 2 windows: 14/20
+Bubble 1: origination mean|bias|=0.00, collapse mean|bias|=0.00
+Bubble 2: origination mean|bias|=0.00, collapse mean|bias|=0.00
+
+=== 3. Windows are always ordered (never overlapping) ===
+all ordered: TRUE 
+
+=== 4. Pure H0 (no bubble at all): no error, and how often 0 windows ===
+Window counts under H0: 0=20 
+
+=== 5. Single clean bubble: final window vs standalone dating_hls() ===
+Final-window match rate vs standalone dating_hls(): 1.00
+Window count distribution: 1=12, 2=3 
+
+[exit status 0, 39795 s]

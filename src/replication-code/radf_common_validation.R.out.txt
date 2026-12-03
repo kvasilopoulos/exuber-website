@@ -1,0 +1,26 @@
+=== radf_common()'s null quantiles grow with panel width N ===
+(sharpest possible null: N independent random walks, no true common factor)
+T = 250 throughout, seed = 271828
+
+radf_mc_cv(250)'s 95% gsadf_cv (the univariate benchmark): 2.133 
+
+N=  6: 90%=2.420 95%=2.662 99%=3.057  (diff from radf_mc_cv 95%: +0.53)
+N= 20: 90%=3.239 95%=3.484 99%=3.960  (diff from radf_mc_cv 95%: +1.35)
+N= 50: 90%=4.014 95%=4.333 99%=4.922  (diff from radf_mc_cv 95%: +2.20)
+N=100: 90%=4.890 95%=5.201 99%=5.714  (diff from radf_mc_cv 95%: +3.07)
+
+Published (doc): N=6 -> (2.420,2.662,3.057); N=20 -> (3.225,3.451,4.144);
+                 N=50 -> (4.057,4.365,4.921); N=100 -> (4.880,5.203,5.836)
+
+=== radf_common_cv() reproduces this N-dependence directly ===
+radf_common_cv(N=4)  gsadf_cv: 2.228 2.483 3.094 
+radf_common_cv(N=30) gsadf_cv: 3.412 3.742 4.284 
+N=30's null quantile is higher than N=4's: TRUE 
+
+=== Full test-common.R suite ===
+common: 
+radf_common: ...........
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+[exit status 0, 208 s]

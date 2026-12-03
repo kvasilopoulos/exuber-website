@@ -1,0 +1,35 @@
+=== 1. Table lookup sanity checks (Homm & Breitung Table 7(i)) ===
+sig_lvl=95, n=100, k=2 (expect 4.50): 4.5 
+sig_lvl=95, n=100, k=10 (expect 6.26): 6.26 
+sig_lvl=95, n=50, k=4 (expect 5.11): 5.11 
+sig_lvl=90, n=20, k=2 (expect 2.49): 2.49 
+sig_lvl=99, n=100, k=8 (expect 9.79): 9.79 
+sig_lvl=95, n=73, k=7 (snaps n->50, k->6, expect 5.50): 5.5 
+sig_lvl=93 correctly errors: 'sig_lvl' must be one of 90, 95, 99 for boundary = 'fluc' (Homm & Breitung (2012)'s Table 7 only tabulates these significance levels). 
+
+=== 2. Basic run with boundary='fluc' ===
+
+── monitor (T* = 75 / 150, minw = 20, sig_lvl = 95%, boundary = fluc) ──────────
+
+   series  boundary  alarm  alarm_date
+  series1      4.19     NA        <NA>
+
+
+=== 3. False-alarm rate under H0: fluc vs kurozumi vs bootstrap ===
+fluc:      0.000
+kurozumi:  0.040
+bootstrap: 0.070
+
+=== 4. Detection power under a genuine post-training bubble ===
+(HB's own paper: FLUC/CUSUM monitoring generally has LESS power than
+a supDF-style test, though FLUC beats CUSUM -- a lower detection rate
+here than kurozumi/bootstrap is consistent with that, not a defect)
+
+fluc:      0.567
+kurozumi:  0.800
+bootstrap: 0.900
+
+=== 5. Structural check: alarm never before T_star, for fluc boundary ===
+all TRUE or NA: TRUE 
+
+[exit status 0, 191 s]

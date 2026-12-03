@@ -1,0 +1,18 @@
+=== 1. Formula check: gls_dfstat_grid() vs brute-force lm() ===
+max|badf_formula - badf_lm| = 6.661338e-16 
+
+=== 2. Critical-value replication vs Whitehouse (2019)'s published STADF triple ===
+Published (r0 = 0.1): 2.319, 2.626, 3.223
+Own independent MC (n=300, nrep=4000, seed=99001): 2.355 2.715 3.435 
+radf_tt_cv(n=300, minw=30, nrep=4000, seed=555) sadf_cv: 2.399 2.737 3.346 
+
+=== 3. Behavioral sanity check: unit-root -> explosive -> collapse series ===
+gsadf = 10.313 vs critical-value range ~2.0-3.3 above
+
+=== 4. Full test-tt.R suite ===
+tt: 
+radf_tt: ...................
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+[exit status 0, 369 s]

@@ -1,0 +1,27 @@
+=== 1. Formula-exact: knp_find_break() vs brute-force nested lm() search ===
+omit=FALSE: vectorized=(6,10,11.3520)  brute=(6,10,11.3520)
+omit=TRUE: vectorized=(6,10,10.0724)  brute=(6,10,10.0724)
+
+=== 2. Reproducing Theorem 1 (naive inconsistency) vs Theorem 2
+     (omission-corrected consistency) ===
+(KNP's own DGP: unit root -> no-intercept explosive AR(1) -> an
+instantaneous collapse back near the pre-bubble level -> fresh unit
+root. Theorem 1 proves plain OLS's origination-date estimate
+converges to the TRUE COLLAPSE date, not the true origination date;
+Theorem 2 proves the single-residual omission fixes this.)
+
+Naive (omit=FALSE):     mean|tau1-T1|=39.0   mean|tau1-T2|=1.0  (tau1 should track T2, not T1)
+Omission-corrected:     mean|tau1-T1|=13.00   mean|tau2-T2|=1.00
+
+=== 3. delta_hat accuracy under omission correction (true delta=1.05) ===
+mean delta_hat = 0.986 (true = 1.05), mean|bias| = 0.065
+
+=== 4. Multi-bubble DP (Section 3.2): exact vs the single-bubble search and brute force ===
+breaks = 2: DP taus (28, 60) vs search (28, 60), |dSSR| = 0.00e+00
+breaks = 4, n = 28: DP taus 3,10,20,23 vs brute force 3,10,20,23, |dSSR| = 2.66e-14
+
+=== 5. Two-bubble Monte Carlo (T = 200; bubbles 41-70 and 121-150, delta = 1.05) ===
+omit = TRUE  mean|tau - true| per break: 11.9  5.9  10.3  3.8
+omit = FALSE mean|tau - true| per break: 33.4  18.5  29.6  13.2
+
+[exit status 0, 85 s]

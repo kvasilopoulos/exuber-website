@@ -1,0 +1,20 @@
+=== 1. type = 'fixed' (pre-existing default) unaffected by the new arguments ===
+identical gsadf_panel_cv: TRUE 
+
+=== 2. type = 'aic'/'bic' picks up a nonzero lag on AR(2)-autocorrelated data ===
+class: radf_cv sb_cv list 
+selected lag (bic): 2 
+selected lag (aic): 5 
+
+=== 3. type = 'bic' modal lag on pure random-walk data (no true
+    autocorrelation) is 0, across 10 independent draws ===
+selected lags across 10 draws: 0 0 0 0 5 0 0 0 1 1 
+modal lag: 0 
+
+=== Full test-sb.R suite ===
+sb: 
+radf_sb_cv: ...................
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+[exit status 0, 460 s]

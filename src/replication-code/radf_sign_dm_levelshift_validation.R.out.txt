@@ -1,0 +1,9 @@
+Simulating critical values under the null (no shifts) ...
+Simulating rejection rates under Case 1 (k=2, mu=5, p=0.8, T=400) ...
+
+--- Empirical size (nominal 0.05), Case 1: k=2, mu=5, p=0.8, T=400 ---
+PSY:      0.302  (published: 0.337)
+sPSY:     0.090  (published: 0.121)
+sbarPSY:  0.036  (published: 0.050)
+
+[exit status 0, 257 s]

@@ -1,0 +1,29 @@
+=== 1. Table lookup sanity checks ===
+sig_lvl=95, s_bar=1 (expect 1.0381): 1.0381 
+sig_lvl=95, s_bar=1.2 (snap to 1, expect 1.0381): 1.0381 
+sig_lvl=95, s_bar=3 (expect 1.3330): 1.333 
+sig_lvl=95, s_bar=5 (expect 1.4255): 1.4255 
+sig_lvl=90, s_bar=1 (expect 0.6946): 0.6946 
+sig_lvl=99, s_bar=1 (expect 1.6474): 1.6474 
+sig_lvl=93 correctly errors: 'sig_lvl' must be one of 90, 95, 99 for boundary = 'kurozumi' (Kurozumi (2020)'s Table 1 only tabulates these significance levels). 
+
+=== 2. Basic run with boundary='kurozumi' ===
+
+── monitor (T* = 75 / 150, minw = 20, sig_lvl = 95%, boundary = kurozumi) ──────
+
+   series  boundary  alarm  alarm_date
+  series1     1.038     NA        <NA>
+
+
+=== 3. Empirical false-alarm rate under H0, boundary='kurozumi' vs 'bootstrap' ===
+False-alarm rate, kurozumi boundary (100 reps, target ~10% since s_bar=(150-75)/75=1 -> nearest table row): 0.040
+False-alarm rate, bootstrap boundary (100 reps): 0.070
+
+=== 4. Detection power under a genuine post-training bubble ===
+Detection rate, kurozumi:  0.800
+Detection rate, bootstrap: 0.900
+
+=== 5. Structural check: alarm never before T_star, for kurozumi boundary ===
+all TRUE or NA: TRUE 
+
+[exit status 0, 234 s]

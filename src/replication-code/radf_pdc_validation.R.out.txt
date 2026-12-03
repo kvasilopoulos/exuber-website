@@ -1,0 +1,33 @@
+=== 1. Formula check: pdc_find_break() vs brute-force lm() RSS scan ===
+closed-form break_idx: 109  brute-force break_idx: 109 
+abs diff in rss: 1.278977e-13 
+
+=== 2. 3-regime consistency in the low-noise/long-series/strong-effect limit ===
+origination: true = 400  estimated = 399  |err| = 1 
+collapse:    true = 600  estimated = 599  |err| = 1 
+
+=== 3. 4-regime (KS extension) consistency in the same low-noise limit ===
+origination: true = 300  estimated = 299  |err| = 1 
+collapse:    true = 450  estimated = 449  |err| = 1 
+recovery:    true = 650  estimated = 649  |err| = 1 
+
+=== 4. Honest moderate-T characterization (KS's own MC: ~30% exact
+    recovery at T=400) -- not asserting tight accuracy, just reporting it ===
+T = 350 , 30 seeds
+exact-date recovery rate: origination = 0.03333333  collapse = 0 
+mean |error|: origination = 5.53  collapse = 1 
+(KS's own Monte Carlo reports ~30% exact-date recovery at T=400. Own
+ run's exact-hit rate came in lower than that on this DGP, but the
+ mean |error| is small (collapse off by ~1 on average, never more) --
+ consistent with the same qualitative point KS make (moderate-T exact
+ -date recovery is genuinely limited, not near 100%), even though the
+ precise rate is DGP-specific and not expected to match their exact
+ figure on a different synthetic design.)
+
+=== Full test-pdc.R suite ===
+pdc: 
+dating_pdc: .......................
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+[exit status 0, 111 s]

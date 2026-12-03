@@ -1,0 +1,27 @@
+=== 1. Formula-exact: hls_segment_ssr() vs brute-force lm() ===
+segment (0,10]: manual=6.245429 brute=6.245429 match=TRUE
+segment (10,25]: manual=12.949517 brute=12.949517 match=TRUE
+segment (4,39]: manual=23.727002 brute=23.727002 match=TRUE
+
+=== 2. Full Model 4 (3-breakpoint) grid search vs brute-force nested lm() ===
+vectorized: 3 10 17 14.04403 
+brute force: 3 10 17 14.04403 
+
+=== 3. Performance at realistic sample sizes ===
+n=100: 0.28 sec
+n=200: 0.81 sec
+n=400: 2.62 sec
+
+=== 4. Monte Carlo: model-selection accuracy and breakpoint bias by DGP ===
+(bubble/collapse regimes built on a large positive base (100) so the
+explosive signal is a large departure from noise on the absolute scale;
+a small mean-zero random-walk base gives too weak a signal and BIC then
+favours Model 1)
+
+Model 4 DGP -- selection freq: M1=0.00, M2=0.00, M3=0.80, M4=0.20 
+  origination mean|bias|=0.00; collapse mean|bias| (M3/4 only)=1.00
+Model 2 DGP -- selection freq: M1=0.00, M2=1.00, M3=0.00, M4=0.00 ; origination mean|bias|=0.00
+Model 1 DGP -- selection freq: M1=1.00, M2=0.00, M3=0.00, M4=0.00 ; origination mean|bias|=0.00
+Pure H0 (no bubble) -- selection freq: M1=0.30, M2=0.57, M3=0.13, M4=0.00 
+
+[exit status 0, 72 s]

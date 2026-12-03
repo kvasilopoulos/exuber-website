@@ -1,0 +1,26 @@
+=== 1. Breitung & Diegel's eq. 4 telescoping identity ===
+(2*sum(Delta y_t * y_{t-1}) = y_T^2 - T*sigma_tilde^2, y_1=0 case)
+
+LHS: 37.50949  RHS: 37.50949  match: TRUE 
+
+=== 2. Basic run ===
+
+── lbi_test (n = 100, sig_lvl = 95%) ───────────────────────────────────────────
+
+   series   stat   crit  detected
+  series1  1.282  1.645     FALSE
+
+
+=== 3. H0 calibration: does the statistic actually follow N(0,1)? ===
+(the paper claims a standard normal null distribution directly --
+this checks that claim, not just an approximately-correct size)
+
+mean=0.023 (expect ~0), sd=0.976 (expect ~1)
+empirical P(stat > qnorm(0.95)=1.645): 0.050 (expect ~0.05)
+KS test vs N(0,1): p-value = 0.849 (expect not tiny)
+
+=== 4. Power under a genuine explosive alternative, vs standard SADF ===
+Detection rate, LBI:  1.000
+Detection rate, SADF: 1.000
+
+[exit status 0, 73 s]

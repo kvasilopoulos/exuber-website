@@ -1,0 +1,26 @@
+=== 1. Basic run: no bubble anywhere -- should mostly not alarm ===
+
+── monitor (T* = 75 / 150, minw = 20, sig_lvl = 95%, boundary = bootstrap) ─────
+
+   series  boundary  alarm  alarm_date
+  series1     2.013     NA        <NA>
+
+
+=== 2. Empirical false-alarm rate under H0 (no bubble anywhere), should be roughly <= nominal level over the monitoring horizon ===
+False alarm rate (40 reps, H0 throughout, T-T*=75 monitoring obs): 0.100
+(NOTE: this is a CUMULATIVE false-alarm probability over 75 monitoring points
+  at a per-point 95% threshold, so a much higher rate than 5% is expected and
+  not itself a red flag -- Family A/PSY-style monitoring's FPR grows with the
+  monitoring horizon, exactly as flagged in monitoring.md's own AHLST/Whitehouse
+  discussion; this is descriptive, not a strict pass/fail bound.)
+
+=== 3. A genuine bubble starting AFTER T* should be detected, and the alarm date should be close to the true origination date ===
+Detection rate: 0.8666667 
+Alarm delay (alarm - true origination) among detections:
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+   6.00   13.00   19.00   17.92   22.00   33.00 
+
+=== 4. No false alarm strictly WITHIN the training window (monitoring only starts after T*) ===
+T_star: 75  n monitoring rows: 130 
+
+[exit status 0, 174 s]

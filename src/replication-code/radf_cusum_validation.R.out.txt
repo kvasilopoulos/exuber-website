@@ -1,0 +1,18 @@
+=== 1. Formula check: cusum_stat_path() vs independent brute-force loop ===
+max abs diff S: 0 
+max abs diff boundary: 0 
+
+=== 2. Empirical size under H0 (pure random walk, no bubble anywhere) ===
+Cumulative false-alarm rate (100 reps, H0 throughout, 75 monitoring obs): 0.000
+(This is HB's own asymptotic UPPER BOUND on the cumulative FPR at b_alpha=4.6,
+  i.e. their eq 28's exp(-b/2) bound for the whole monitoring horizon, not a
+  per-point 5% level -- so a rate notably below 5% would be consistent with a
+  genuinely conservative bound; well above 5% would be a red flag.)
+
+=== 3. Detection power under a genuine post-training bubble ===
+Detection rate: 0.3 
+Alarm delay (alarm - true origination) among detections:
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  18.00   24.00   27.00   27.11   32.00   36.00 
+
+[exit status 0, 36 s]

@@ -1,0 +1,38 @@
+=== 1. Cauchy percentiles (Skrobotov 2023 review's footnote 17) ===
+Published: C_0.10=6.315, C_0.05=12.7, C_0.01=63.65674
+qt(0.95, df=1) = 6.313752 
+qt(0.975, df=1) = 12.7062 
+qt(0.995, df=1) = 63.65674 
+
+=== 2. Point estimate: super-consistency at rho=1.05, n=200 ===
+rho_hat = 1.05 vs rho_true = 1.0500
+95% CI: 1.049993 1.050009 
+
+=== 3. Coverage (rho=1.05, n=200, 800 reps, seed=24601) ===
+Published: 94.6% coverage of nominal 95%
+Own coverage: 0.94625 
+
+=== 4. Cauchy-type CI (eq. 27, Phillips-Magdalinos 2007) formula-exact check ===
+rootstamp(type='cauchy') half-width: 0.003004844 
+eq. 27 formula half-width:           0.003004844 
+
+=== 5. rootstamp.radf_obj() end-to-end vs calling rootstamp.default() directly ===
+rootstamp(r, ds) episodes found: 1 
+
+── rootstamp (sig_lvl = 95%, type = normal) ────────────────────────────────────
+
+series1 :
+  Start End   rho rho_lower rho_upper doubling_time doubling_time_lower
+1   133 150 1.044     1.037     1.051         16.07               13.86
+  doubling_time_upper
+1               19.15
+
+
+
+=== Full test-rootstamp.R suite ===
+rootstamp: 
+rootstamp: ................
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+[exit status 0, 85 s]

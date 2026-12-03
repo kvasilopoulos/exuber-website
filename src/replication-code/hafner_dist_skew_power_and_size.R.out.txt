@@ -1,0 +1,10 @@
+=== Power check with dist_skew=TRUE bootstrap, ORDINARY normal innovations ===
+Empirical power (30 reps): 0.867
+
+=== Size under H0 with the paper's own right-skewed innovation distribution
+     (negative log-chi-square(1)), no heteroskedasticity added on top ===
+Empirical size, normal multiplier: 0.033
+Empirical size, skewed multiplier: 0.033
+(nominal 0.05)
+
+[exit status 0, 329 s]
