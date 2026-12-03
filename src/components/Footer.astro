@@ -1,16 +1,60 @@
 ---
+import { links, repo } from "../nav";
+
+const groups = [
+  {
+    title: "Methods",
+    items: links.map((l) => ({ href: l.href, label: l.label })),
+  },
+  {
+    title: "Record",
+    items: [
+      { href: "/reference", label: "Function reference" },
+      { href: "/replication", label: "Replication record" },
+      { href: "/replication/references", label: "References" },
+    ],
+  },
+  {
+    title: "Software",
+    items: [
+      { href: "https://cran.r-project.org/package=exuber", label: "exuber on CRAN" },
+      { href: repo, label: "exuber (R)" },
+      { href: "https://github.com/kvasilopoulos/pyexuber", label: "pyexuber (Python)" },
+      { href: "https://github.com/kvasilopoulos/exubercore", label: "exubercore (C++)" },
+    ],
+  },
+];
 ---
 
-<footer class="border-t border-border py-10 text-[15px] text-muted">
-  <div class="mx-auto flex max-w-6xl flex-col gap-4 px-6 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-8">
-    <a href="/" class="text-lg font-bold tracking-tight text-ink">exuber</a>
-    <p>Kostas Vasilopoulos, Efthymios Pavlidis and Enrique Martínez-García. GPL-3.</p>
-    <ul class="flex flex-wrap gap-5 sm:ml-auto">
-      <li><a href="/replication" class="transition-colors hover:text-ink">Replication record</a></li>
-      <li><a href="/replication/references" class="transition-colors hover:text-ink">References</a></li>
-      <li><a href="https://cran.r-project.org/package=exuber" class="transition-colors hover:text-ink">CRAN</a></li>
-      <li><a href="https://github.com/kvasilopoulos/pyexuber" class="transition-colors hover:text-ink">pyexuber</a></li>
-      <li><a href="https://github.com/kvasilopoulos/exubercore" class="transition-colors hover:text-ink">exubercore</a></li>
-    </ul>
+<footer class="border-t border-border bg-panel text-[15px] text-muted">
+  <div class="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_repeat(3,1fr)]">
+    <div class="max-w-xs">
+      <a href="/" class="flex items-center gap-2 text-lg font-bold tracking-tight text-ink">
+        <img src="/logo.png" alt="" width="240" height="255" class="h-6 w-auto" />
+        exuber
+      </a>
+      <p class="mt-3 leading-relaxed">
+        Recursive right-tailed unit root tests for detecting explosive behaviour in time series.
+      </p>
+    </div>
+    {
+      groups.map((g) => (
+        <nav aria-label={g.title}>
+          <h2 class="text-sm font-semibold text-ink">{g.title}</h2>
+          <ul class="mt-3 space-y-2">
+            {g.items.map((i) => (
+              <li>
+                <a href={i.href} class="transition-colors hover:text-ink">{i.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+  </div>
+  <div class="border-t border-border">
+    <p class="mx-auto max-w-6xl px-6 py-5 text-sm">
+      Kostas Vasilopoulos, Efthymios Pavlidis and Enrique Martínez-García. Released under GPL-3.
+    </p>
   </div>
 </footer>
