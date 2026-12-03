@@ -1,0 +1,86 @@
+// Build-time search index, fetched by components/Search.astro on first open.
+// One entry per page section: t = title, d = description, x = prose,
+// e = code and examples, s = context label, u = link. The client ranks a hit
+// in t above d, d above x, and x above e.
+import { getCollection, render } from "astro:content";
+import { families, familyOfReplication } from "../families";
+import reference from "../data/reference.json";
+
+type Entry = { t: string; d: string; x: string; e: string; s: string; u: string };
+
+// Flatten the Rd node tree in reference.json to plain text.
+const flat = (n: any): string =>
+  n == null ? "" : typeof n === "string" ? n : Array.isArray(n) ? n.map(flat).join(" ") : flat(n.v ?? n.c ?? n.items ?? n.paragraphs ?? n.desc);
+
+const squash = (s: string) => s.replace(/\s+/g, " ").trim();
+
+// Split markdown into sections at h2/h3 (outside code fences), keeping prose
+// and fenced code apart. Section 0 is the text before the first heading. The
+// heading title comes from the source, because the rendered text of a heading
+// with KaTeX repeats the formula three times (MathML, TeX annotation, HTML).
+function sections(body: string) {
+  const out = [{ h: "", prose: [] as string[], code: [] as string[] }];
+  let fence = false;
+  for (const line of body.split("\n")) {
+    if (/^\s*(```|~~~)/.test(line)) { fence = !fence; continue; }
+    if (!fence && /^#{2,3} /.test(line)) {
+      out.push({ h: line.replace(/^#+ /, "").replace(/[$`*]/g, "").trim(), prose: [], code: [] });
+      continue;
+    }
+    const cur = out[out.length - 1];
+    (fence ? cur.code : cur.prose).push(line);
+  }
+  return out.map((s) => ({
+    h: s.h,
+    // Underscores go only at a word edge (emphasis), so radf_wb_cv stays one word.
+    x: squash(s.prose.join(" ").replace(/<[^>]+>|[`*#|>\[\]]|(?<!\w)_|_(?!\w)|\(\/?[^)\s]*\)/g, " ")),
+    e: squash(s.code.join(" ")),
+  }));
+}
+
+async function markdownEntries(page: any, base: string, label: string): Promise<Entry[]> {
+  const { headings } = await render(page);
+  const hs = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+  const secs = sections(page.body ?? "");
+  const aligned = secs.length === hs.length + 1;
+  const { x, e } = secs[0];
+  const out: Entry[] = [{ t: page.data.title, d: page.data.blurb ?? "", x, e, s: label, u: base }];
+  hs.forEach((h, i) => {
+    const sec = aligned ? secs[i + 1] : { h: h.text, x: "", e: "" };
+    out.push({ t: sec.h, d: "", x: sec.x, e: sec.e, s: page.data.title, u: `${base}#${h.slug}` });
+  });
+  return out;
+}
+
+export async function GET() {
+  const index: Entry[] = families.map((f) => ({ t: f.label, d: `${f.question} ${f.blurb}`, x: "", e: "", s: "Family", u: `/${f.slug}` }));
+
+  for (const f of families)
+    for (const g of f.guide)
+      if (!g.id) index.push({ t: g.label, d: "", x: "", e: "", s: f.label, u: g.href });
+
+  for (const page of await getCollection("guide")) {
+    const fam = families.find((f) => f.guide.some((g) => g.id === page.id));
+    const href = fam?.guide.find((g) => g.id === page.id)?.href ?? `/guide/${page.id}`;
+    index.push(...(await markdownEntries(page, href, fam ? `${fam.label} guide` : "Guide")));
+  }
+
+  for (const page of await getCollection("replication")) {
+    const fam = familyOfReplication(page.id);
+    const base = fam ? `/${fam.slug}/replication` : `/replication/${page.id}`;
+    index.push(...(await markdownEntries(page, base, "Replication")));
+  }
+
+  for (const [topic, doc] of Object.entries(reference.topics as Record<string, any>)) {
+    index.push({
+      t: topic,
+      d: squash(`${doc.title} ${flat(doc.description)}`),
+      x: squash([doc.usage, flat(doc.arguments), flat(doc.value), flat(doc.details), flat(doc.sections)].join(" ")),
+      e: squash(doc.examples ?? ""),
+      s: doc.title,
+      u: `/reference/${topic}`,
+    });
+  }
+
+  return new Response(JSON.stringify(index), { headers: { "Content-Type": "application/json" } });
+}

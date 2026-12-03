@@ -1,29 +1,7 @@
 ---
-import { getCollection, render } from "astro:content";
-import { links } from "../nav";
-import { familyOfReplication } from "../families";
-
-// Build-time index of every page title plus every h2/h3 in the replication
-// corpus. It covers headings only, not full text. The body copy runs to about
-// 58k words, so switch to Pagefind if heading-level search proves too coarse.
-const pages = await getCollection("replication");
-
-const index: { t: string; s: string; u: string }[] = links.map((l) => ({
-  t: l.label,
-  s: "",
-  u: l.href,
-}));
-
-for (const page of pages.sort((a, b) => a.data.order - b.data.order)) {
-  const fam = familyOfReplication(page.id);
-  const base = fam ? `/${fam.slug}/replication` : `/replication/${page.id}`;
-  index.push({ t: page.data.title, s: "Replication", u: base });
-  const { headings } = await render(page);
-  for (const h of headings) {
-    if (h.depth > 3) continue;
-    index.push({ t: h.text, s: page.data.title, u: `${base}#${h.slug}` });
-  }
-}
+// The index is built by pages/search.json.ts and fetched on first open, so
+// the full text of the guide, replication notes and reference does not ship
+// with every page.
 ---
 
 <button
@@ -38,40 +16,96 @@ for (const page of pages.sort((a, b) => a.data.order - b.data.order)) {
 
 <dialog
   data-search-dialog
-  class="w-[min(38rem,calc(100vw-2rem))] rounded-lg border border-border bg-void p-0 text-ink backdrop:bg-ink/25"
+  aria-label="Search"
+  class="mx-auto mt-[15vh] w-[min(38rem,calc(100vw-2rem))] rounded-lg border border-border bg-void p-0 text-ink backdrop:bg-ink/25"
 >
   <input
     type="search"
     data-search-input
-    placeholder="Search methods, tests, sections…"
+    placeholder="Search methods, functions, sections…"
+    aria-label="Search the site"
     autocomplete="off"
     class="w-full border-b border-border bg-transparent px-4 py-3 font-sans text-sm outline-none placeholder:text-muted"
   />
   <ul data-search-results class="max-h-[60vh] overflow-y-auto p-2 text-sm"></ul>
 </dialog>
 
-<script is:inline define:vars={{ index }}>
+<script is:inline>
   const dialog = document.querySelector("[data-search-dialog]");
   const input = dialog.querySelector("[data-search-input]");
   const list = dialog.querySelector("[data-search-results]");
+  let index = null;
+
+  // Field weights: title, then description, then prose, then code/examples.
+  const W = { t: 100, d: 20, x: 5, e: 2 };
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  const score = (e, terms, phrase) => {
+    let total = 0;
+    let where = null;
+    for (const term of terms) {
+      let best = 0;
+      for (const f of ["t", "d", "x", "e"]) {
+        const i = e.lc[f].indexOf(term);
+        if (i < 0) continue;
+        // A match at the start of a word counts more than one inside a word.
+        const w = W[f] * (i === 0 || /\W/.test(e.lc[f][i - 1]) ? 1 : 0.5);
+        if (w > best) best = w;
+        if (f !== "t" && !where) where = { f, i };
+      }
+      if (!best) return null;
+      total += best;
+    }
+    if (e.lc.t === phrase) total += 200;
+    else if (e.lc.t.startsWith(phrase)) total += 100;
+    else if (e.lc.t.includes(phrase)) total += 50;
+    else if (terms.length > 1 && e.lc.d.includes(phrase)) total += e.lc.d.startsWith(phrase) ? 50 : 30;
+    return { e, total, where: total >= W.t * terms.length ? null : where };
+  };
+
+  const snippet = (e, where) => {
+    const text = e[where.f];
+    const start = Math.max(0, where.i - 40);
+    return (start ? "…" : "") + text.slice(start, start + 120) + (start + 120 < text.length ? "…" : "");
+  };
 
   const render = (q) => {
-    const needle = q.trim().toLowerCase();
-    const hits = needle
-      ? index.filter((e) => (e.t + " " + e.s).toLowerCase().includes(needle)).slice(0, 40)
-      : [];
+    const phrase = q.trim().toLowerCase();
+    const terms = phrase.split(/\s+/).filter(Boolean);
+    if (!index || !terms.length) {
+      list.innerHTML = index || !terms.length ? "" : `<li class="px-3 py-2 text-muted">Loading…</li>`;
+      return;
+    }
+    const hits = index
+      .map((e) => score(e, terms, phrase))
+      .filter(Boolean)
+      .sort((a, b) => b.total - a.total || a.e.t.length - b.e.t.length)
+      .slice(0, 30);
     list.innerHTML = hits.length
       ? hits
           .map(
-            (e) =>
-              `<li><a href="${e.u}" class="block rounded px-3 py-2 hover:bg-panel-hi focus-visible:bg-panel-hi">${e.t}` +
-              (e.s ? `<span class="ml-2 text-xs text-muted">${e.s}</span>` : "") +
+            ({ e, where }) =>
+              `<li><a href="${e.u}" class="block rounded px-3 py-2 hover:bg-panel-hi focus-visible:bg-panel-hi">${esc(e.t)}` +
+              (e.s ? `<span class="ml-2 text-xs text-muted">${esc(e.s)}</span>` : "") +
+              (where ? `<span class="mt-0.5 block truncate text-xs text-muted">${esc(snippet(e, where))}</span>` : "") +
               `</a></li>`,
           )
           .join("")
-      : needle
-        ? `<li class="px-3 py-2 text-muted">No matches.</li>`
-        : "";
+      : `<li class="px-3 py-2 text-muted">No matches.</li>`;
+  };
+
+  const load = () => {
+    if (index) return;
+    fetch("/search.json")
+      .then((r) => r.json())
+      .then((data) => {
+        index = data.map((e) => ({ ...e, lc: { t: e.t.toLowerCase(), d: e.d.toLowerCase(), x: e.x.toLowerCase(), e: e.e.toLowerCase() } }));
+        render(input.value);
+      })
+      .catch(() => {
+        index = [];
+        list.innerHTML = `<li class="px-3 py-2 text-muted">Search is unavailable.</li>`;
+      });
   };
 
   const open = () => {
@@ -79,6 +113,7 @@ for (const page of pages.sort((a, b) => a.data.order - b.data.order)) {
     input.value = "";
     render("");
     input.focus();
+    load();
   };
 
   document.querySelectorAll("[data-search-open]").forEach((b) => b.addEventListener("click", open));
