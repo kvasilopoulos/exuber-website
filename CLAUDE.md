@@ -14,21 +14,40 @@ npm run check:links   # scripts/check-links.mjs
 npm run sync          # scripts/sync_content.py, see below
 ```
 
-## Site structure: method families
+## Site structure: families in two menus
 
-The site is organised by method family: Detect, Date, Volatility, Monitor,
-Panel, Alternatives and Simulate. Each family is one page with three tabs at
-`/<family>` (Guide), `/<family>/functions` and `/<family>/replication`.
+The site is organised by family, and the header groups the families into two
+menus. Methods holds the families that answer a question about the data:
+Detect, Date and Monitor (the core path), Volatility and Alternatives (when
+assumptions fail) and Panel (beyond one series). Workflow holds the families
+that apply to every method: Critical values, Results, Plotting and Simulate.
+Each family is one page with up to four tabs at `/<family>` (Guide),
+Methodology, `/<family>/functions` and `/<family>/replication`; a family
+without a replication note or a methodology page has no such tab. Family URLs
+are flat (`/plotting`, not `/workflow/plotting`), so moving a family between
+menus never changes a URL.
+
 `src/families.ts` is the only place that says which guide page, replication
-note and pkgdown groups belong to a family. The header, the home page and
-the routes under `src/pages/[family]/` all read it. Detect has hand-written
-guide pages under `src/pages/detect/`, and its theory page sits in a fourth tab,
-Methodology (`methodology` in `src/families.ts`); the other families render one knitted
-vignette each. `/reference` and `/replication` (the overview and the
-bibliography) keep their own docs layout.
+note, pkgdown groups (or `pick`, a name pattern across all groups, as for the
+`autoplot()` methods), menu section and related families belong to a family.
+The header, the footer, the home page, `/start`, the 404 page, `llms.txt`, the
+search index and the routes under `src/pages/[family]/` all read it. A new
+family is one entry there; a new menu group is one entry in its `sections`.
+Detect and Critical values have hand-written guide pages (`src/pages/detect/`,
+`src/pages/critical-values/`), marked by a first guide entry without an `id`;
+the other families render one knitted vignette each. `/start` (Get started)
+holds installation and the question-to-family map. `/reference` and
+`/replication` (the overview and the bibliography) keep their own docs layout.
+
+`src/layouts/FamilyLayout.astro` is the secondary navigation: the menu and
+section above the title, tabs that stick under the header, one right rail with
+the page headings, the main functions and the related families (no left rail:
+the header menus already list every family), a collapsible "On this page" on small screens, and a
+pager that walks the guide pages and then the families in `families` order.
 
 The old `/guide/*` and `/replication/<family>` URLs redirect to the family
-tabs. The map is `src/redirects.mjs`, which `astro.config.mjs` turns into
+tabs, and `/detect/critical-values` and `/detect/pipeline` (the Detect guide
+pages before 2026-12) redirect to `/critical-values` and `/results`. The map is `src/redirects.mjs`, which `astro.config.mjs` turns into
 redirect pages and `src/rehype-links.mjs` applies to links inside the
 generated markdown, so the vendored content can keep its old links. Add an
 entry there whenever a route moves.

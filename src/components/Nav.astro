@@ -1,9 +1,11 @@
 ---
-import { links, utility, repo, isActive } from "../nav";
+import { menus, primary, utility, repo, isActive } from "../nav";
 import Search from "./Search.astro";
 
 const path = Astro.url.pathname;
-const current = links.find((l) => isActive(path, l.href));
+const inMenu = (m: (typeof menus)[number]) => m.groups.some((g) => g.families.some((f) => isActive(path, `/${f.slug}`)));
+const current = menus.flatMap((m) => m.groups.flatMap((g) => g.families)).find((f) => isActive(path, `/${f.slug}`));
+const link = "flex items-center text-muted transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-explosive)]";
 ---
 
 <header class="sticky top-0 z-40 border-b border-border bg-void">
@@ -13,18 +15,55 @@ const current = links.find((l) => isActive(path, l.href));
       exuber
     </a>
 
-    <nav aria-label="Method families" class="hidden h-full lg:block">
-      <ul class="flex h-full items-stretch gap-6 text-[15px]">
+    <nav aria-label="Main" class="hidden h-full lg:block">
+      <ul class="flex h-full items-stretch gap-7 text-[15px]">
+        <li class="flex">
+          <a href={primary[0].href} aria-current={isActive(path, primary[0].href) ? "page" : undefined} class={link}>{primary[0].label}</a>
+        </li>
         {
-          links.map((l) => (
+          menus.map((m) => (
             <li class="flex">
-              <a
-                href={l.href}
-                aria-current={isActive(path, l.href) ? "page" : undefined}
-                class="flex items-center text-muted transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-explosive)]"
-              >
-                {l.label}
-              </a>
+              <details data-menu class="group/menu flex">
+                <summary
+                  aria-current={inMenu(m) ? "page" : undefined}
+                  class={`${link} cursor-pointer list-none gap-1 [&::-webkit-details-marker]:hidden`}
+                >
+                  {m.label}
+                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" class="transition-transform group-open/menu:rotate-180">
+                    <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+                  </svg>
+                </summary>
+                <div class="absolute inset-x-0 top-full border-b border-border bg-void shadow-lg">
+                  <div class:list={["mx-auto grid max-w-6xl gap-x-10 gap-y-6 px-6 py-8", m.groups.length > 1 ? "grid-cols-3" : "grid-cols-2"]}>
+                    {m.groups.map((g) => (
+                      <div class:list={[m.groups.length === 1 && "col-span-2"]}>
+                        <p class="mb-3 text-sm font-medium text-muted">{g.label}</p>
+                        <ul class:list={["grid gap-1", m.groups.length === 1 && "grid-cols-2 gap-x-10"]}>
+                          {g.families.map((f) => (
+                            <li>
+                              <a
+                                href={`/${f.slug}`}
+                                aria-current={isActive(path, `/${f.slug}`) ? "page" : undefined}
+                                class="group/item -mx-3 block rounded-md px-3 py-2 transition-colors hover:bg-panel aria-[current=page]:bg-panel"
+                              >
+                                <span class="block font-medium text-ink group-hover/item:text-explosive group-aria-[current=page]/item:text-explosive">{f.label}</span>
+                                <span class="block text-sm leading-snug text-muted">{f.question}</span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </details>
+            </li>
+          ))
+        }
+        {
+          primary.slice(1).map((l) => (
+            <li class="flex">
+              <a href={l.href} aria-current={isActive(path, l.href) ? "page" : undefined} class={link}>{l.label}</a>
             </li>
           ))
         }
@@ -49,26 +88,64 @@ const current = links.find((l) => isActive(path, l.href));
         </svg>
       </a>
       <Search />
-      <details class="relative lg:hidden">
-        <summary class="cursor-pointer list-none rounded-md border border-border px-3 py-1 text-sm text-ink hover:bg-panel">
-          {current ? current.label : "Methods"}
+      <details data-menu class="relative lg:hidden">
+        <summary class="cursor-pointer list-none rounded-md border border-border px-3 py-1 text-sm text-ink hover:bg-panel [&::-webkit-details-marker]:hidden">
+          {current ? current.label : "Menu"}
         </summary>
-        <ul class="absolute right-0 mt-2 w-56 rounded-md border border-border bg-void py-2 text-[15px] shadow-lg">
+        <div class="absolute right-0 mt-2 max-h-[calc(100vh-5rem)] w-72 overflow-y-auto rounded-md border border-border bg-void py-2 text-[15px] shadow-lg">
+          <a href={primary[0].href} class="block px-4 py-2 text-ink hover:bg-panel">{primary[0].label}</a>
           {
-            [...links, ...utility, { href: repo, label: "GitHub" }].map((l, i) => (
-              <li class={i >= links.length ? "sm:hidden" : undefined}>
-                <a
-                  href={l.href}
-                  aria-current={isActive(path, l.href) ? "page" : undefined}
-                  class="block px-4 py-2 text-muted hover:bg-panel hover:text-ink aria-[current=page]:text-explosive"
-                >
-                  {l.label}
-                </a>
-              </li>
-            ))
+            menus.map((m) =>
+              m.groups.map((g) => (
+                <div class="mt-2 border-t border-border pt-2">
+                  <p class="px-4 py-1 text-sm text-muted">{m.label}: {g.label.toLowerCase()}</p>
+                  <ul>
+                    {g.families.map((f) => (
+                      <li>
+                        <a
+                          href={`/${f.slug}`}
+                          aria-current={isActive(path, `/${f.slug}`) ? "page" : undefined}
+                          class="block px-4 py-1.5 text-ink hover:bg-panel aria-[current=page]:text-explosive"
+                        >
+                          {f.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )),
+            )
           }
-        </ul>
+          <div class="mt-2 border-t border-border pt-2">
+            {
+              [...primary.slice(1), ...utility, { href: repo, label: "GitHub" }].map((l) => (
+                <a href={l.href} class="block px-4 py-1.5 text-ink hover:bg-panel">{l.label}</a>
+              ))
+            }
+          </div>
+        </div>
       </details>
     </div>
   </div>
 </header>
+
+<script>
+  // The menus are <details> disclosures. Opening one closes the others, and a
+  // click outside or Escape closes whichever is open.
+  const menus = [...document.querySelectorAll<HTMLDetailsElement>("details[data-menu]")];
+  menus.forEach((d) =>
+    d.addEventListener("toggle", () => {
+      if (d.open) menus.forEach((o) => o !== d && (o.open = false));
+    }),
+  );
+  document.addEventListener("click", (e) => {
+    menus.forEach((d) => d.open && !d.contains(e.target as Node) && (d.open = false));
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const open = menus.find((d) => d.open);
+    if (!open) return;
+    open.open = false;
+    open.querySelector("summary")?.focus();
+  });
+</script>

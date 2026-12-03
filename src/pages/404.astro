@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
-import { families } from "../families";
+import { menuGroups } from "../families";
 ---
 
 <Base title="Page not found | exuber" description="This page does not exist on the exuber site.">
@@ -10,13 +10,24 @@ import { families } from "../families";
   <main id="main" class="mx-auto max-w-6xl px-6 py-16">
     <h1 class="text-3xl font-semibold">Page not found</h1>
     <p class="mt-4 text-muted">
-      There is no page at this address. It may have moved when the site was reorganised by method family. Start from
-      one of the families below, the <a href="/reference" class="underline">function reference</a> or the
-      <a href="/" class="underline">home page</a>.
+      There is no page at this address. It may have moved when the site was reorganised. Start from
+      <a href="/start" class="underline">Get started</a>, one of the pages below, the
+      <a href="/reference" class="underline">function reference</a> or the <a href="/" class="underline">home page</a>.
     </p>
-    <ul class="mt-6 space-y-1">
-      {families.map((f) => <li><a href={`/${f.slug}`} class="underline">{f.label}</a></li>)}
-    </ul>
+    <div class="mt-8 grid gap-8 sm:grid-cols-2">
+      {
+        (["Methods", "Workflow"] as const).map((menu) => (
+          <div>
+            <h2 class="font-medium text-ink">{menu}</h2>
+            <ul class="mt-2 space-y-1">
+              {menuGroups(menu).flatMap((g) => g.families).map((f) => (
+                <li><a href={`/${f.slug}`} class="underline">{f.label}</a> <span class="text-muted">{f.question}</span></li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
   </main>
   <Footer />
 </Base>

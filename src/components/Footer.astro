@@ -1,14 +1,16 @@
 ---
-import { links, repo } from "../nav";
+import { repo } from "../nav";
+import { menuGroups } from "../families";
 
 const groups = [
-  {
-    title: "Methods",
-    items: links.map((l) => ({ href: l.href, label: l.label })),
-  },
+  ...(["Methods", "Workflow"] as const).map((menu) => ({
+    title: menu,
+    items: menuGroups(menu).flatMap((g) => g.families.map((f) => ({ href: `/${f.slug}`, label: f.label }))),
+  })),
   {
     title: "Record",
     items: [
+      { href: "/start", label: "Get started" },
       { href: "/reference", label: "Function reference" },
       { href: "/replication", label: "Replication record" },
       { href: "/replication/references", label: "References" },
@@ -27,7 +29,7 @@ const groups = [
 ---
 
 <footer class="border-t border-border bg-panel text-[15px] text-muted">
-  <div class="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_repeat(3,1fr)]">
+  <div class="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_repeat(4,1fr)]">
     <div class="max-w-xs">
       <a href="/" class="flex items-center gap-2 text-lg font-bold tracking-tight text-ink">
         <img src="/logo.png" alt="" width="240" height="255" class="h-6 w-auto" />

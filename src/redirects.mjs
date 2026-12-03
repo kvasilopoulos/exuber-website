@@ -4,11 +4,13 @@
 // rehype-links.mjs rewrites the same paths inside the generated markdown, which
 // is vendored from docs/ and the vignettes and still links to the old routes.
 export const redirects = {
-  "/guide": "/detect",
+  "/guide": "/start",
   "/guide/methodology": "/detect/methodology",
-  "/guide/critical-values": "/detect/critical-values",
-  "/guide/settings": "/detect/critical-values",
-  "/guide/pipeline": "/detect/pipeline",
+  "/guide/critical-values": "/critical-values",
+  "/guide/settings": "/critical-values",
+  "/guide/pipeline": "/results",
+  "/guide/results": "/results",
+  "/guide/plotting": "/plotting",
   "/guide/dating": "/date",
   "/guide/volatility-robustness": "/volatility",
   "/guide/monitoring": "/monitor",
@@ -22,10 +24,13 @@ export const redirects = {
   "/replication/multivariate": "/panel/replication",
   "/replication/alternative-paradigms": "/alternatives/replication",
   "/replication/simulation-dgps": "/simulate/replication",
+  // Critical values and the results pipeline were Detect guide pages until
+  // 2026-12, when they moved to the Workflow section.
+  "/detect/critical-values": "/critical-values",
+  "/detect/pipeline": "/results",
   // Older moves, kept so that bookmarks from before 2026 still land.
   "/methodology": "/detect/methodology",
-  "/settings": "/detect/critical-values",
-  "/critical-values": "/detect/critical-values",
+  "/settings": "/critical-values",
   "/suite": "/#suite",
 };
 

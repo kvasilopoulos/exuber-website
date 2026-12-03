@@ -1,6 +1,6 @@
 // llms.txt: a plain-text map of the site for language-model crawlers, built
 // from src/families.ts so it follows the site without a second list to edit.
-import { families } from "../families";
+import { menuGroups } from "../families";
 import { suite } from "../data/suite";
 
 const site = "https://exuber.kvasilopoulos.com";
@@ -15,12 +15,15 @@ export function GET() {
     "",
     ...suite.map((s) => `- [${s.name}](${s.href}): ${s.lang}. ${s.description}`),
     "",
-    "## Method families",
-    "",
-    ...families.map((f) => `- [${f.label}](${site}/${f.slug}): ${f.question} ${f.blurb}`),
-    "",
+    ...(["Methods", "Workflow"] as const).flatMap((menu) => [
+      `## ${menu}`,
+      "",
+      ...menuGroups(menu).flatMap((g) => g.families).map((f) => `- [${f.label}](${site}/${f.slug}): ${f.question} ${f.blurb}`),
+      "",
+    ]),
     "## Reference",
     "",
+    `- [Get started](${site}/start): install exuber in R, Python or C++, and find the page that answers your question.`,
     `- [Function reference](${site}/reference): every exported function with usage, arguments and examples.`,
     `- [Replication record](${site}/replication): the source paper's numbers, ours, and the script behind each.`,
     "",

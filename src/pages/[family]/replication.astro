@@ -6,7 +6,9 @@ import ReplicationNote from "../../components/ReplicationNote.astro";
 import { families } from "../../families";
 
 export function getStaticPaths() {
-  return families.map((f) => ({ params: { family: f.slug }, props: { slug: f.slug, note: f.replication } }));
+  return families
+    .filter((f) => f.replication)
+    .map((f) => ({ params: { family: f.slug }, props: { slug: f.slug, note: f.replication! } }));
 }
 
 const { slug, note } = Astro.props;

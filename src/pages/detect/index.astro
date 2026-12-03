@@ -1,40 +1,7 @@
 ---
-import { Code } from "astro:components";
 import CodeTabs from "../../components/CodeTabs.astro";
 import { examples } from "../../data/suite";
 import FamilyLayout from "../../layouts/FamilyLayout.astro";
-
-const install = [
-  {
-    id: "r",
-    label: "R (exuber)",
-    lang: "r",
-    code: `install.packages("exuber")                       # CRAN release
-devtools::install_github("kvasilopoulos/exuber") # development version`,
-    note: "The methods beyond the original PSY test (dating, volatility-robust tests, monitoring and multivariate methods) will reach CRAN with exuber 2.0.0. Until then they are in the development version.",
-  },
-  {
-    id: "python",
-    label: "Python (pyexuber)",
-    lang: "sh",
-    code: `pip install pyexuber
-# or, to build from source:
-git clone https://github.com/kvasilopoulos/pyexuber
-cd pyexuber
-uv sync --dev`,
-    note: "Version 0.1.0 is on PyPI with prebuilt wheels for Linux, macOS and Windows (Python 3.10 or later), so pip needs no compiler. A source build needs a C++17 compiler, CMake ≥ 3.16 and a system Armadillo (apt install libarmadillo-dev, brew install armadillo, or vcpkg). The package is imported as exuber.",
-  },
-  {
-    id: "cpp",
-    label: "C++ (exubercore)",
-    lang: "sh",
-    code: `git clone https://github.com/kvasilopoulos/exubercore
-cd exubercore
-cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build`,
-    note: "This needs a system Armadillo with BLAS/LAPACK. The library provides the statistic only. Critical values, dating and simulation are in the R and Python packages.",
-  },
-];
 
 const outputs = [
   { fn: "summary()", topic: "summary.radf_obj", body: "reports, for each series and statistic (ADF, SADF, GSADF), whether the null hypothesis of a unit root is rejected at 90, 95 and 99%." },
@@ -43,19 +10,16 @@ const outputs = [
 ];
 
 const headings = [
-  { depth: 2, slug: "install", text: "Install" },
   { depth: 2, slug: "first-run", text: "A first run" },
   { depth: 2, slug: "reading-the-output", text: "Reading the output" },
-  { depth: 2, slug: "which-method", text: "Which method do I need?" },
+  { depth: 2, slug: "next", text: "Where to go next" },
 ];
 
-const choices = [
-  { q: "Is the variance of my series changing over time?", a: "Volatility-robustness tests", href: "/volatility" },
-  { q: "I already believe there is a bubble. When did it start and end, and how fast did it grow?", a: "Dating and root inference", href: "/date" },
-  { q: "I want to be alerted as new data arrive.", a: "Real-time monitoring", href: "/monitor" },
-  { q: "Do two series bubble together, or does one spill into the other?", a: "Multivariate bubble tests", href: "/panel" },
-  { q: "I want a test that does not rely on the recursive ADF.", a: "Alternative paradigms", href: "/alternatives" },
-  { q: "I want to study the size or power of a test, or generate example data.", a: "Simulating bubbles", href: "/simulate" },
+const nextSteps = [
+  { text: "What ADF, SADF, GSADF and BSADF test, and how the recursion works.", label: "Methodology", href: "/detect/methodology" },
+  { text: "The two settings of radf() and where the critical values come from.", label: "Critical values", href: "/critical-values" },
+  { text: "When the test rejects: date the episodes and estimate how fast they grow.", label: "Date", href: "/date" },
+  { text: "Turn the result into a data frame, or into a plot of your own.", label: "Results", href: "/results" },
 ];
 const link = "text-ink underline decoration-border underline-offset-4 hover:decoration-explosive";
 ---
@@ -63,30 +27,16 @@ const link = "text-ink underline decoration-border underline-offset-4 hover:deco
 <FamilyLayout
   family="detect"
   tab="guide"
-  pageTitle="Getting started"
-  description="Install exuber in R, Python or C++, run a bubble test on simulated data, and read the result. The next two pages explain what the test does and which settings change it."
+  description="Run a bubble test on simulated data with radf(), compare it with its critical values, and read the result."
   headings={headings}
 >
-  <section id="install" class="scroll-mt-24">
-    <h2 class="font-display text-2xl text-ink">Install</h2>
-    <div class="mt-6 space-y-8">
-      {install.map((i) => (
-        <div>
-          <p class="text-sm text-muted">{i.label}</p>
-          <div class="mt-2 text-[13px]"><Code theme="github-light" code={i.code} lang={i.lang as "r" | "sh"} /></div>
-          <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{i.note}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <section id="first-run" class="scroll-mt-24 mt-14 border-t border-border pt-14">
+  <section id="first-run" class="scroll-mt-24">
     <h2 class="font-display text-2xl text-ink">A first run</h2>
     <p class="mt-4 mb-6 max-w-2xl text-sm leading-relaxed text-muted">
       The example tests a series, calibrates the critical values and date-stamps the result. The
       R and Python versions differ only in spelling. In Python the data can be a numpy array, a
       one-dimensional sequence, or anything with a <code class="text-ink">.to_numpy()</code> method
-      (such as a pandas or polars column).
+      (such as a pandas or polars column). To install either package, see <a href="/start#install" class={link}>Get started</a>.
     </p>
     <CodeTabs tabs={examples} />
   </section>
@@ -98,27 +48,14 @@ const link = "text-ink underline decoration-border underline-offset-4 hover:deco
         <li><a href={`/reference/${o.topic}`} class={link}><code class="text-ink">{o.fn}</code></a>: {o.body}</li>
       ))}
     </ul>
-    <p class="mt-8 max-w-2xl text-sm leading-relaxed text-muted">
-      Next, read about <a href="/detect/methodology" class={link}>what ADF, SADF, GSADF and BSADF test</a>.
-    </p>
   </section>
 
-  <section id="which-method" class="scroll-mt-24 mt-14 border-t border-border pt-14">
-    <h2 class="font-display text-2xl text-ink">Which method do I need?</h2>
-    <p class="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
-      The test above is the right starting point for most series. The packages also cover a
-      number of situations it was not designed for. Each guide page below runs a short example
-      and says when to prefer one function over another.
-    </p>
+  <section id="next" class="scroll-mt-24 mt-14 border-t border-border pt-14">
+    <h2 class="font-display text-2xl text-ink">Where to go next</h2>
     <ul class="mt-6 max-w-2xl space-y-3 text-sm leading-relaxed text-muted">
-      {choices.map((c) => (
-        <li>{c.q} <a href={c.href} class={link}>{c.a}</a>.</li>
+      {nextSteps.map((s) => (
+        <li>{s.text} <a href={s.href} class={link}>{s.label}</a>.</li>
       ))}
     </ul>
-    <p class="mt-8 max-w-2xl text-sm leading-relaxed text-muted">
-      Validation notes, the formulas behind each method and the scripts that reproduce the
-      published numbers are kept in the <a href="/replication" class={link}>replication record</a>
-      for readers who want to check the work.
-    </p>
   </section>
 </FamilyLayout>

@@ -21,7 +21,8 @@ FIGS = WEB / "public" / "guide-figs"
 
 # slug, title, blurb, group, order, replication family (or None), vignettes
 PAGES = [
-    ("pipeline", "Results, tidying and plotting", "How a test result flows through summary(), diagnostics(), datestamp(), tidy() and autoplot(), and what the function names mean.", "Guide", 4, None, ["naming-and-analysis", "plotting"]),
+    ("results", "Results and tidying", "How a test result flows through summary(), diagnostics(), datestamp() and tidy(), which functions plug into that pipeline, and what the function names mean.", "Guide", 4, None, ["naming-and-analysis"]),
+    ("plotting", "Plotting", "Every result object has an autoplot() method that returns an ordinary ggplot. Change its appearance, or build your own plot from the tidied output.", "Guide", 5, None, ["plotting"]),
     ("volatility-robustness", "Volatility-robustness tests", "What to do when the variance of your series changes over time and the standard critical values over-reject.", "Beyond PSY", 1, "volatility-robustness", ["volatility-robust-radf", "radf-tt"]),
     ("dating", "Dating and root inference", "Date a bubble you already believe is there, and estimate how fast it grows.", "Beyond PSY", 2, "dating-and-root-inference", ["dating-methods", "root-inference", "experimental-methods"]),
     ("monitoring", "Real-time monitoring for bubbles", "Watch new observations arrive and raise an alarm the first time a boundary is crossed.", "Beyond PSY", 3, "monitoring", ["monitoring"]),

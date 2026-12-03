@@ -53,7 +53,10 @@ async function markdownEntries(page: any, base: string, label: string): Promise<
 }
 
 export async function GET() {
-  const index: Entry[] = families.map((f) => ({ t: f.label, d: `${f.question} ${f.blurb}`, x: "", e: "", s: "Family", u: `/${f.slug}` }));
+  const index: Entry[] = [
+    { t: "Get started", d: "Install exuber in R, Python or C++, run your first test, and find the page that answers your question.", x: "", e: "", s: "Guide", u: "/start" },
+    ...families.map((f) => ({ t: f.label, d: `${f.question} ${f.blurb}`, x: "", e: "", s: f.section === "workflow" ? "Workflow" : "Method", u: `/${f.slug}` })),
+  ];
 
   for (const f of families)
     for (const g of f.guide)

@@ -1,10 +1,17 @@
-// The header lists the method families (src/families.ts) and then the
+// The header: Get started, two menus built from the family sections in
+// src/families.ts (Methods and Workflow), the replication record, and then the
 // reference. Active state is derived from the pathname.
-import { families } from "./families";
+import { families, menuGroups } from "./families";
 
-export const links = [
-  ...families.map((f) => ({ href: `/${f.slug}`, label: f.label })),
+export const menus = (["Methods", "Workflow"] as const).map((label) => ({ label, groups: menuGroups(label) }));
+
+export const primary = [
+  { href: "/start", label: "Get started" },
+  { href: "/replication", label: "Replication" },
 ];
+
+/** Every family as a flat link list, for the footer and the 404 page. */
+export const links = families.map((f) => ({ href: `/${f.slug}`, label: f.label }));
 
 export const utility = [{ href: "/reference", label: "Reference" }];
 

@@ -27,11 +27,13 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
   <Nav />
   <div
     class:list={[
-      "mx-auto grid max-w-6xl gap-x-12 gap-y-8 px-6 py-10 lg:grid-cols-[13rem_minmax(0,1fr)]",
-      headings.some((h) => h.depth === 2) && "xl:grid-cols-[13rem_minmax(0,1fr)_13rem]",
+      "mx-auto grid max-w-6xl gap-x-12 gap-y-8 px-6 py-10",
+      sidebar.length > 0 && "lg:grid-cols-[13rem_minmax(0,1fr)]",
+      headings.some((h) => h.depth === 2) &&
+        (sidebar.length > 0 ? "xl:grid-cols-[13rem_minmax(0,1fr)_13rem]" : "xl:grid-cols-[minmax(0,1fr)_13rem]"),
     ]}
   >
-    <aside class="lg:sticky lg:top-24 lg:max-h-[calc(100vh-8rem)] lg:self-start lg:overflow-y-auto lg:overflow-x-hidden">
+    <aside class:list={[sidebar.length === 0 && "hidden", "lg:sticky lg:top-24 lg:max-h-[calc(100vh-8rem)] lg:self-start lg:overflow-y-auto lg:overflow-x-hidden"]}>
       {
         sidebar.map((section) => (
           <div class="mb-6 last:mb-0">
