@@ -5,9 +5,22 @@ group: "Guide"
 order: 4
 family: ""
 ---
+<div class="lang-tabs">
+
 ``` r
 library(exuber)
 ```
+
+``` python
+import exuber
+from exuber.radf_kp import radf_kp
+from exuber.radf_sbz import radf_sbz, radf_sbz_cv
+from exuber.radf_sign import radf_sign, radf_sign_cv
+from exuber.radf_tt import radf_tt, radf_tt_cv
+from exuber.sim import sim_psy1, sim_vol_break
+```
+
+</div>
 
 ## What this page covers
 
@@ -49,9 +62,19 @@ These four generics are built around one shape: a `radf_obj` (from `radf()`) pai
 
 `radf_kp()` and `radf_common()` return the output of `radf()` itself, computed on a series purged of volatility or on a PCA factor respectively, so every generic works exactly as it does for plain `radf()`. The running example for this section is the series these tests were designed for: the `sim_psy1()` bubble with a permanent volatility break (`sim_vol_break()`, where the innovation standard deviation triples half-way through the sample). See [the volatility-robustness tests page](/guide/volatility-robustness).
 
+<div class="lang-tabs">
+
 ``` r
 y <- sim_psy1(n = 200, seed = 1, e = sim_vol_break(199))
 ```
+
+``` python
+y = sim_psy1(n=200, seed=1, e=sim_vol_break(199, seed=2))  # seed 1 drifts below zero before the bubble
+```
+
+</div>
+
+<div class="lang-tabs">
 
 ``` r
 res <- radf_kp(y, minw = 20)
@@ -59,7 +82,7 @@ cv <- radf_mc_cv(n = attr(res, "n"), minw = 20)
 
 summary(res, cv = cv)
 #> 
-#> ── Summary (minw = 20, lag = 0) ────────────────── Monte Carlo (nboot = 1000) ──
+#> ── Summary (minw = 20, lag = 0) ─────────────────── Monte Carlo (nrep = 1000) ──
 #> 
 #> series1 :
 #> # A tibble: 3 × 5
@@ -76,7 +99,7 @@ datestamp(res, cv = cv)
 #>   Start Peak End Duration   Signal Ongoing
 #> 1    90   95 105       15 positive   FALSE
 #> 2   106  106 109        3 positive   FALSE
-#> 3   141  141 142        1 positive   FALSE
+#> 3   141  141 142        1 negative   FALSE
 #> 4   145  146 147        2 negative   FALSE
 tidy(res, cv = cv)
 #> # A tibble: 1 × 4
@@ -86,11 +109,35 @@ tidy(res, cv = cv)
 autoplot(res, cv = cv)
 ```
 
+``` python
+res = radf_kp(y, minw=20)
+cv = exuber.radf_mc_cv(n=res.n, minw=20, seed=1)
+
+print(exuber.summary(res, cv))
+print(exuber.datestamp(res, cv))
+exuber.tidy(res)
+#>
+#> ── Summary (minw = 20, lag = 0) ─────────────────── Monte Carlo (nrep = 1000) ──
+#>
+#> series1 :
+#>     stat   tstat      90      95      99
+#> 1    adf -1.4317 -0.5002 -0.0898  0.6905
+#> 2   sadf  0.8919  1.0797  1.4038  1.9424
+#> 3  gsadf  1.4941  1.9563  2.3112  2.9136
+#>
+#>         id     adf    sadf   gsadf
+#> 0  series1 -1.4317  0.8919  1.4941
+```
+
+</div>
+
 ![plot of chunk kp-full](/guide-figs/naming-and-analysis-kp-full-1.svg)
 
 The other three are different. They carry the `radf_obj` class but build their statistic on `gls_dfstat_grid()` and do not call `radf()` directly. This function is a no-intercept, GLS-demeaned recursive Dickey-Fuller grid. It is fed the raw series for `radf_tt()`, the cumulated sign of the series for `radf_sign()`, and a recursively demeaned cumulated sign for `radf_sign_dm()`.
 
 The `_cv()` functions of all three return the time-varying boundaries `badf_cv` and `bsadf_cv` as well as the three scalar critical values, so `datestamp()` and `autoplot()` work on them. The `bsadf` that `gls_dfstat_grid()` returns is already the sup over all window starts at each point. This differs from `radf_mc_cv()`, which applies a `cummax()` across replicates because of the output shape of the base C++ engine. Here the boundary is the per-time-point quantile across replicates, the same construction `radf_mc_cv()` uses for its own `bsadf_cv`.
+
+<div class="lang-tabs">
 
 ``` r
 res <- radf_tt(y, minw = 20)
@@ -123,7 +170,31 @@ tidy(res, cv = cv)
 autoplot(res, cv = cv)
 ```
 
+``` python
+res = radf_tt(y, minw=20)
+cv = radf_tt_cv(n=200, minw=20, seed=1)
+
+print(exuber.summary(res, cv))
+print(exuber.datestamp(res, cv))
+exuber.tidy(res)
+#>
+#> ── Summary (minw = 20, lag = 0) ─────────── Time-Transformed MC (nrep = 2000) ──
+#>
+#> series1 :
+#>     stat   tstat      90      95      99
+#> 1    adf -1.1401  0.9171  1.2933  2.1185
+#> 2   sadf  2.1436  2.3247  2.7299  3.2607
+#> 3  gsadf  2.3592  3.3339  3.6636  4.4237
+#>
+#>         id     adf    sadf   gsadf
+#> 0  series1 -1.1401  2.1436  2.3592
+```
+
+</div>
+
 ![plot of chunk tt-full](/guide-figs/naming-and-analysis-tt-full-1.svg)
+
+<div class="lang-tabs">
 
 ``` r
 res <- radf_sign(y, minw = 20)
@@ -157,9 +228,40 @@ tidy(res, cv = cv)
 autoplot(res, cv = cv)
 ```
 
+``` python
+res = radf_sign(y, minw=20)
+cv = radf_sign_cv(n=200, minw=20, seed=1)
+
+print(exuber.summary(res, cv))
+print(exuber.datestamp(res, cv))
+exuber.tidy(res)
+#>
+#> ── Summary (minw = 20, lag = 0) ───────────────── Sign-Based MC (nrep = 2000) ──
+#>
+#> series1 :
+#>     stat    tstat      90      95      99
+#> 1    adf   1.1566  0.8961  1.3752  2.1131
+#> 2   sadf   3.9268  2.3547  2.6744  3.3114
+#> 3  gsadf  10.9610  3.3641  3.8300  4.8561
+#>
+#> ── Datestamp (min_duration = 0) ─────────────────────────────── Sign-Based MC ──
+#>
+#> series1 :
+#>    Start  Peak  End  Duration  Ongoing
+#> 1     87    99  130        43    False
+#> 2    133   133  134         1    False
+#> 3    135   135  136         1    False
+#>         id     adf    sadf   gsadf
+#> 0  series1  1.1566  3.9268  10.961
+```
+
+</div>
+
 ![plot of chunk sign-full](/guide-figs/naming-and-analysis-sign-full-1.svg)
 
 `radf_sbz()` is a fourth, separate case. It builds its statistic (`supBZ`) on `wls_dfstat_grid()`, a no-intercept recursive Dickey-Fuller grid weighted by WLS and kernel volatility, and not on `gls_dfstat_grid()`. The same fix applies for the same reason, since `wls_dfstat_grid()` already returns the full `badf` and `bsadf` path for each replicate. The wild bootstrap in `radf_sbz_cv()` is therefore built as the Monte Carlo simulation in `radf_tt_cv()` and `radf_sign_cv()` is, with a per-time-point quantile across replicates and no `cummax()` shortcut. The test rejects on a sufficiently strong deterministic explosive path. Its kernel-volatility weighting costs enough power, however, that it does not reject the series above at nboot = 100 to 200, where the bubble is the milder default of `sim_psy1()`. The same trade between power and robustness applies to the `supBZ` leg of `radf_sbz_union()`, described on the volatility-robustness page.
+
+<div class="lang-tabs">
 
 ``` r
 res <- radf_sbz(y, minw = 20)
@@ -183,7 +285,29 @@ tidy(res, cv = cv)
 #> 1 series1 -1.39  1.67  1.91
 ```
 
+``` python
+res = radf_sbz(y, minw=20)
+cv = radf_sbz_cv(y, minw=20, nboot=200, seed=1)
+
+print(exuber.summary(res, cv))
+exuber.tidy(res)
+#>
+#> ── Summary (minw = 20, lag = 0) ────────── Wild Bootstrap (SBZ) (nboot = 200) ──
+#>
+#> series1 :
+#>     stat   tstat      90      95      99
+#> 1    adf -2.1593  0.8126  1.1293  1.7208
+#> 2   sadf  1.2041  1.8111  2.0902  3.4562
+#> 3  gsadf  1.7615  4.0358  5.0078  6.9451
+#>         id     adf    sadf   gsadf
+#> 0  series1 -2.1593  1.2041  1.7615
+```
+
+</div>
+
 `datestamp()` and `autoplot()` need at least one rejection to have anything to show, and they raise an error otherwise, as for any other `radf_obj` and `radf_cv` pair. The series above does not clear the `supBZ` threshold, so we repeat the volatility break with a stronger explosive regime that does not collapse (`rho = 1.03` from `t = 120` to the end of the sample):
+
+<div class="lang-tabs">
 
 ``` r
 y_strong <- sim_psy1(n = 200, te = 120, tf = 200, c = 0.03, alpha = 0, seed = 1,
@@ -202,6 +326,22 @@ datestamp(res2, cv = cv2)
 #> 3   172  200 200       29 positive    TRUE
 autoplot(res2, cv = cv2)
 ```
+
+``` python
+y_strong = sim_psy1(n=200, te=120, tf=200, c=0.03, alpha=0, seed=1, e=sim_vol_break(199, seed=2))  # seed 1 drifts below zero before the bubble
+
+res2 = radf_sbz(y_strong, minw=20)
+cv2 = radf_sbz_cv(y_strong, minw=20, nboot=100, seed=1)
+exuber.datestamp(res2, cv2)
+#>
+#> ── Datestamp (min_duration = 0) ──────────────────────── Wild Bootstrap (SBZ) ──
+#>
+#> series1 :
+#>    Start  Peak   End  Duration  Ongoing
+#> 1    149   199  <NA>        51     True
+```
+
+</div>
 
 ![plot of chunk sbz-full-reject](/guide-figs/naming-and-analysis-sbz-full-reject-1.svg)
 

@@ -5,13 +5,22 @@ group: "Beyond PSY"
 order: 5
 family: "alternative-paradigms"
 ---
+<div class="lang-tabs">
+
 ``` r
 library(exuber)
 ```
 
+``` python
+import exuber
+from exuber.sim import sim_innov, sim_psy1
+```
+
+</div>
+
 ## Why not just use `radf()`
 
-The GSADF statistic in `radf()` tests against one specific alternative, an explosive AR(1) root that stays fixed. `lbi_test()`, `ssu_test()` and `quantile_test()` are standalone hypothesis tests. They do not use the recursive core of `radf()` and they do not feed into the `summary()`, `datestamp()`, `tidy()` and `autoplot()` pipeline (see [the results, tidying and plotting page](/guide/pipeline)). Each targets a different alternative, one where GSADF-style tests can lose power.
+The GSADF statistic in `radf()` tests against one specific alternative, an explosive AR(1) root that stays fixed. `lbi_test()`, `ssu_test()` and `quantile_test()` are standalone hypothesis tests. They do not use the recursive core of `radf()` and they do not feed into the `summary()`, `datestamp()`, `tidy()` and `autoplot()` pipeline (see [the results and tidying page](/guide/results)). Each targets a different alternative, one where GSADF-style tests can lose power.
 
 | Function | Paper | Alternative it targets |
 |---|---|---|
@@ -20,6 +29,8 @@ The GSADF statistic in `radf()` tests against one specific alternative, an explo
 | `quantile_test()` | Wu, Shi & Wu (2025) | Explosiveness in the `tau`-th conditional quantile of `y_t` given `y_{t-1}`, instead of in the conditional mean. |
 
 ## A fixed root, which `lbi_test()` detects
+
+<div class="lang-tabs">
 
 ``` r
 y <- sim_psy1(n = 60, te = 1, tf = 60, c = 0.03, alpha = 0, seed = 1) # fixed rho = 1.03 throughout
@@ -30,6 +41,14 @@ lbi_test(y)
 #>    series  stat   crit  detected
 #>   series1  6.12  1.645      TRUE
 ```
+
+``` python
+y = sim_psy1(n=60, te=1, tf=60, c=0.03, alpha=0, seed=1)  # fixed rho = 1.03 throughout
+exuber.lbi_test(y)
+#> LbiTestResult(stat=array([5.8564]), crit=1.6448536269514715, detected=array([ True]), n=60, sig_lvl=95, series_names=None)
+```
+
+</div>
 
 ## A varying root, which `ssu_test()` detects and `lbi_test()` misses
 
@@ -61,6 +80,8 @@ On this draw `ssu_test()` detects the bubble and `lbi_test()`, which is built fo
 
 `quantile_test()` picks a quantile `tau` (or takes one from you) and tests for explosiveness there instead of in the conditional mean. This pays off with heavy-tailed innovations, where the conditional-mean regression is least reliable, so the example below drives the PSY bubble with `t(3)` shocks:
 
+<div class="lang-tabs">
+
 ``` r
 y_t3 <- sim_psy1(n = 100, seed = 1, e = sim_innov(99, dist = "t", df = 3))
 quantile_test(y_t3, nrep = 100, seed = 1)
@@ -70,6 +91,14 @@ quantile_test(y_t3, nrep = 100, seed = 1)
 #>    series   tau  tstat    crit  delta  detected
 #>   series1  0.25  4.684  0.6824  0.379      TRUE
 ```
+
+``` python
+y_t3 = sim_psy1(n=100, seed=1, e=sim_innov(99, dist="t", df=3, seed=1))
+exuber.quantile_test(y_t3, nrep=100, seed=1)
+#> QuantileTestResult(tstat=array([-0.7052]), tau=array([0.75]), delta=array([0.5462]), crit=array([1.0734]), detected=array([False]), n=100, sig_lvl=95, iter=100, series_names=None)
+```
+
+</div>
 
 By default (`tau = "optimal"`) the function searches `tau_grid` and reports the quantile with the strongest signal. The example above fixes the quantile at a specific value so that it runs faster and can be reproduced.
 

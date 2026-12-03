@@ -7,9 +7,18 @@ family: "dating-and-root-inference"
 ---
 ## Dating Methods: Alternatives to datestamp()
 
+<div class="lang-tabs">
+
 ``` r
 library(exuber)
 ```
+
+``` python
+import exuber
+from exuber.sim import sim_ps1
+```
+
+</div>
 
 ### Why these exist alongside `datestamp()`
 
@@ -22,17 +31,27 @@ library(exuber)
 | `dating_pdc()` | Pang, Du & Chong (2021); Kurozumi & Skrobotov (2023) | Assumes a fixed structure of three or four regimes and finds each breakpoint sequentially in closed form, starting with the collapse because it is stochastically dominant. There is no BIC step. |
 | `dating_hlw()` | Harvey, Leybourne & Whitehouse (2020) | A wrapper that first runs `radf()` and `datestamp()` to find how many episodes there are and roughly where they lie, and then applies HLS-style fitting separately within each detected window. |
 
-None of the four takes a `radf_cv` object, so they do not work with `summary()`, `tidy()` or `autoplot()`. Each prints its own dating table instead. [The results, tidying and plotting page](/guide/pipeline) describes the full pipeline.
+None of the four takes a `radf_cv` object, so they do not work with `summary()`, `tidy()` or `autoplot()`. Each prints its own dating table instead. [The results and tidying page](/guide/results) describes the full pipeline.
 
 ### A single bubble, four estimates
 
 We use one series simulated with `sim_ps1()`, the single-bubble data generating process of Phillips & Shi (2018). It has a unit-root run-up, an explosive regime that starts at 40, a mildly integrated collapse regime that starts at 61, and a return to a unit root at 70. This is the regime structure that these estimators are built for.
 
+<div class="lang-tabs">
+
 ``` r
 y <- sim_ps1(n = 100, seed = 1)
 ```
 
+``` python
+y = sim_ps1(n=100, seed=1)
+```
+
+</div>
+
 The true origination date is 40 and the true collapse date is 61. We run all four estimators:
+
+<div class="lang-tabs">
 
 ``` r
 dating_hls(y, trim = 0.05)
@@ -43,6 +62,15 @@ dating_hls(y, trim = 0.05)
 #>   series1      4           39        60        70
 ```
 
+``` python
+exuber.dating_hls(y, trim=0.05)
+#> DatingHlsResult(model=array([4]), origination=array([39.]), collapse=array([60.]), recovery=array([70.]), bic=array([[487.1276, 465.7824, 385.9398, 382.0613]]), series_names=['series1'], trim=0.05, n=100)
+```
+
+</div>
+
+<div class="lang-tabs">
+
 ``` r
 dating_knp(y, trim = 0.05)
 #> 
@@ -51,6 +79,15 @@ dating_knp(y, trim = 0.05)
 #>    series  bubble  origination  collapse   delta
 #>   series1       1           60        70  0.9178
 ```
+
+``` python
+exuber.dating_knp(y, trim=0.05)
+#> DatingKnpResult(origination=array([60.]), collapse=array([69.]), delta=array([0.8825]), series_names=['series1'], trim=0.05, omit=True, n=100, breaks=2)
+```
+
+</div>
+
+<div class="lang-tabs">
 
 ``` r
 dating_pdc(y, regimes = 3, trim = 0.05)
@@ -61,6 +98,15 @@ dating_pdc(y, regimes = 3, trim = 0.05)
 #>   series1           38        59
 ```
 
+``` python
+exuber.dating_pdc(y, regimes=3, trim=0.05)
+#> DatingPdcResult(origination=array([38.]), collapse=array([59.]), recovery=None, series_names=['series1'], regimes=3, type='ols')
+```
+
+</div>
+
+<div class="lang-tabs">
+
 ``` r
 dating_hlw(y, trim = 0.1, nboot = 199, seed = 1)
 #> 
@@ -70,6 +116,13 @@ dating_hlw(y, trim = 0.1, nboot = 199, seed = 1)
 #>  model origination collapse recovery
 #>      4          39       60       70
 ```
+
+``` python
+exuber.dating_hlw(y, trim=0.1, nboot=199, seed=1)
+#> DatingHlwResult(episodes={'series1': [HlwEpisode(model=4, origination=39, collapse=60, recovery=70)]}, series_names=['series1'], trim=0.1, minw=19, n=100)
+```
+
+</div>
 
 On this draw, `dating_hls()` and `dating_hlw()` both select the four-regime model and land within one period of every true date (39, 60 and 70 against 40, 61 and 70). `dating_pdc()` is one or two periods early on both dates (38 and 59). `dating_knp()` performs worst here. Its model assumes an instantaneous collapse, with the unit root resuming from a shifted level, so it has no room for the ten-period mildly integrated crash (61 to 70) that `sim_ps1()` generates. It dates that crash as the episode instead and reports 60 and 70. This follows from the mismatch between the model and the data and not from the estimator's bias correction.
 
@@ -84,25 +137,44 @@ We run all four side by side to show that they are different estimators with dif
 
 ## Root Inference: How Fast Is the Bubble Growing
 
+<div class="lang-tabs">
+
 ``` r
 library(exuber)
 ```
+
+``` python
+import exuber
+from exuber.sim import sim_psy1
+```
+
+</div>
 
 ### A different question from "is there a bubble"
 
 `radf()`, `datestamp()` and the `dating_*()`, `_test()`, `monitor()` and `monitor_*()` families all answer some version of the question of whether there is a bubble and when it happened. None of them says anything about its magnitude. Once an explosive episode is dated, how fast is the underlying autoregressive root growing? `rootstamp()` (Phillips & Magdalinos 2007; Guo, Sun & Wang 2019) answers that question. It is a follow-up step after detection and dating, and it replaces neither.
 
-The function fits a no-intercept AR(1), `y_t = rho * y_{t-1} + e_t`, over a given sub-sample. It reports the estimate of `rho` with a confidence interval and the implied doubling time, `log(2) / log(rho)`, which is the number of periods the bubble needs to double in size at the estimated growth rate. There are two methods for two starting points. The default method takes a numeric sub-sample and fits it once, with one confidence interval. The `radf_obj` method takes a `radf_obj` together with its `datestamp()` result and fits every episode at once, with no manual loop. Neither method returns the `radf_obj` class, so `rootstamp()` does not work with `summary()`, `tidy()` or `autoplot()` (see [the results, tidying and plotting page](/guide/pipeline)).
+The function fits a no-intercept AR(1), `y_t = rho * y_{t-1} + e_t`, over a given sub-sample. It reports the estimate of `rho` with a confidence interval and the implied doubling time, `log(2) / log(rho)`, which is the number of periods the bubble needs to double in size at the estimated growth rate. There are two methods for two starting points. The default method takes a numeric sub-sample and fits it once, with one confidence interval. The `radf_obj` method takes a `radf_obj` together with its `datestamp()` result and fits every episode at once, with no manual loop. Neither method returns the `radf_obj` class, so `rootstamp()` does not work with `summary()`, `tidy()` or `autoplot()` (see [the results and tidying page](/guide/results)).
 
 ### Detect, date, then estimate the root
 
 The series has a unit-root run-up followed by an explosive regime with `rho = 1.04`:
 
+<div class="lang-tabs">
+
 ``` r
 y <- sim_psy1(n = 100, te = 60, tf = 100, c = 0.04, alpha = 0, sigma = 1, seed = 2026)
 ```
 
+``` python
+y = sim_psy1(n=100, te=60, tf=100, c=0.04, alpha=0, sigma=1, seed=2026)
+```
+
+</div>
+
 We first detect and date the episode in the usual way:
+
+<div class="lang-tabs">
 
 ``` r
 r <- radf(y, minw = 20)
@@ -117,7 +189,25 @@ ds
 #> 1    63  100 100       38 positive    TRUE
 ```
 
+``` python
+r = exuber.radf(y, minw=20)
+cv = exuber.radf_mc_cv(len(y), minw=20, nrep=300, seed=4)
+ds = exuber.datestamp(r, cv=cv, min_duration=3)
+ds
+#>
+#> ── Datestamp (min_duration = 3) ───────────────────────────────── Monte Carlo ──
+#>
+#> series1 :
+#>    Start  Peak   End  Duration  Ongoing
+#> 1     50    51    56         6    False
+#> 2     59    99  <NA>        41     True
+```
+
+</div>
+
 Then we estimate the root over the detected episode. The default method takes the sub-sample directly, which we slice with the `Start` and `End` of the episode:
+
+<div class="lang-tabs">
 
 ``` r
 ep <- ds[["series1"]]
@@ -139,11 +229,25 @@ rootstamp(y[ep$Start[1]:ep$End[1]], type = "cauchy") # fixed-root Cauchy interva
 #>      -3.03
 ```
 
+``` python
+ep = ds["series1"][0]  # start and end are 0-based positions
+span = y[ep.start : ep.end + 1]
+for kind in ["normal", "cauchy"]:  # normal-t interval, fixed-root Cauchy interval
+    est = exuber.rootstamp(span, type=kind)
+    print(f"{kind:<7} rho = {est.rho:.4f}, 95% CI [{est.rho_ci[0]:.4f}, {est.rho_ci[1]:.4f}]")
+#> normal  rho = 1.0034, 95% CI [0.9970, 1.0098]
+#> cauchy  rho = 1.0034, 95% CI [0.9194, 1.0874]
+```
+
+</div>
+
 The estimate of `rho` is close to the true value of 1.04. The output also reports `rho_ci` and the implied `doubling_time` and `doubling_time_ci`. The two interval types answer slightly different questions. `type = "normal"`, the default, is the safer choice under drift or weak dependence, and it gives a noticeably tighter interval here. `type = "cauchy"` assumes a fixed root that does not drift. A Cauchy distribution has much fatter tails than a normal one, so this interval is visibly wider even at the same nominal level.
 
 ### Every episode at once
 
 When a `datestamp()` result contains more than one episode, the `radf_obj` method runs the default method on each of them without a manual loop. Pass the original `radf()` result and the `datestamp()` result together:
+
+<div class="lang-tabs">
 
 ``` r
 rootstamp(r, ds)
@@ -156,6 +260,16 @@ rootstamp(r, ds)
 #>   doubling_time_upper
 #> 1               18.53
 ```
+
+``` python
+for ep in exuber.rootstamp_episodes(y, ds)["series1"]:
+    print(f"{ep.start}-{ep.end}: rho = {ep.rho:.4f} [{ep.rho_lower:.4f}, {ep.rho_upper:.4f}], "
+          f"doubling time {ep.doubling_time:.1f}")
+#> 50-56: rho = 1.0041 [0.9964, 1.0117], doubling time 170.0
+#> 59-None: rho = 1.0394 [1.0383, 1.0404], doubling time 18.0
+```
+
+</div>
 
 Root inference on a very short episode is close to meaningless, because there are too few points to estimate an AR(1) coefficient precisely. Filter the episodes with `datestamp(..., min_duration = ...)` before passing them in. The method does not decide for you what counts as too short.
 
@@ -181,7 +295,7 @@ res
 #> 
 #> ── radf_recovery (n = 100, minw = 15, level = 95%) ─────────────────────────────
 #> 
-#> ℹ Experimental. f_c and the overall false-detection rate are exploratory pending further validation; see ?radf_recovery, Caveats section.
+#> ℹ With min_duration = 0, f_c follows the literal crossing rule and is biased late by short noise runs; min_duration = psy_ds(n) removes most of the bias. See ?radf_recovery, Caveats section.
 #> 
 #>    series  f_c  f_r  detected  censored
 #>   series1   57   67      TRUE     FALSE
@@ -189,9 +303,9 @@ res
 
 The estimate `f_c` (crisis onset, 57) falls just before the true collapse start (61). The estimate `f_r` (recovery, 67) falls after it, inside the collapse regime and before the true recovery date (70). The two dates come out in the right order by construction, because the down-crossing search only starts at the up-crossing. The disclosed gap is that `f_c` and the overall false-detection rate are exploratory until they are validated further (see the Caveats section of `?radf_recovery`). The ordering of the dates is reliable, but the calibration of false alarms is not yet.
 
-### `datestamp(option = "svadf")`: a preprint
+### `datestamp(option = "svadf")`: theory not yet peer reviewed
 
-This option implements Sarkar & Wells (2026), an arXiv preprint that has not been peer reviewed. Every other paper implemented in the package has been, so the evidence behind this method is weaker. Its statistic is the `badf` sequence that `radf()` already computes, compared against two closed-form thresholds that depend only on the sample size and come from the applied methodology of the paper. It is an option of `datestamp()` and not a separate function.
+This option implements Sarkar & Wells (2026), published in *Frontiers of Mathematical Finance*. The asymptotic theory the paper relies on is in a companion paper that is still an arXiv preprint and has not been peer reviewed. Every other method in the package rests on peer-reviewed theory, so the evidence behind this one is weaker. Its statistic is the `badf` sequence that `radf()` already computes, compared against two closed-form thresholds that depend only on the sample size and come from the applied methodology of the paper. It is an option of `datestamp()` and not a separate function.
 
 ``` r
 res <- radf(sim_data, lag = 0)
@@ -199,7 +313,7 @@ datestamp(res, option = "svadf", min_duration = psy_ds(nrow(sim_data)))
 #> 
 #> ── Datestamp (min_duration = 5) ──────────────── SV-ADF (Sarkar & Wells 2026) ──
 #> 
-#> ℹ Experimental. Sarkar & Wells (2026) is a non-peer-reviewed preprint; see ?datestamp, Caveats section.
+#> ℹ Experimental. The theory behind Sarkar & Wells (2026) is in a companion paper that has not been peer reviewed. See ?datestamp, Caveats section.
 #> 
 #> psy1 :
 #>   Start Peak End Duration   Signal Ongoing

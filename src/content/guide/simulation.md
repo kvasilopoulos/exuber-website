@@ -5,10 +5,20 @@ group: "Beyond PSY"
 order: 6
 family: "simulation-dgps"
 ---
+<div class="lang-tabs">
+
 ``` r
 library(exuber)
 library(ggplot2)
 ```
+
+``` python
+import exuber
+import pandas as pd
+from exuber.sim import sim_blan, sim_coexplosive, sim_common, sim_div, sim_evans, sim_psy1, sim_psy2
+```
+
+</div>
 
 ## What the `sim_*()` family is for
 
@@ -30,12 +40,23 @@ The bubble processes fall into two families. `sim_psy1()`, `sim_psy2()` and `sim
 
 PSY validate the GSADF test on a price built from Lucas-model fundamentals plus an Evans (1991) bubble. `sim_div()` produces the fundamental price from a random walk with drift in dividends, using by default the S&P 500 parameterization of West (1988). `sim_evans()` produces the bubble term, and a scaling factor `kappa` sets how much of the price the bubble accounts for:
 
+<div class="lang-tabs">
+
 ``` r
 n <- 200
 pf <- sim_div(n, seed = 1)          # fundamental price
 pb <- sim_evans(n, seed = 3)        # periodically collapsing bubble
 p <- pf + 20 * pb                   # kappa = 20
 ```
+
+``` python
+n = 200
+pf = sim_div(n, seed=1)  # fundamental price
+pb = sim_evans(n, seed=3)  # periodically collapsing bubble
+p = pf + 20 * pb  # kappa = 20
+```
+
+</div>
 
 ``` r
 data.frame(index = seq_len(n), fundamental = pf, price = p) %>%
@@ -50,6 +71,8 @@ data.frame(index = seq_len(n), fundamental = pf, price = p) %>%
 
 `radf()` should find the episodes:
 
+<div class="lang-tabs">
+
 ``` r
 cv <- radf_mc_cv(n, seed = 1)
 datestamp(radf(p), cv)
@@ -60,6 +83,19 @@ datestamp(radf(p), cv)
 #>   Start Peak End Duration   Signal Ongoing
 #> 1    75   81  82        7 positive   FALSE
 ```
+
+``` python
+cv = exuber.radf_mc_cv(n, seed=1)
+exuber.datestamp(exuber.radf(p), cv)
+#>
+#> ── Datestamp (min_duration = 0) ───────────────────────────────── Monte Carlo ──
+#>
+#> series1 :
+#>    Start  Peak  End  Duration  Ongoing
+#> 1    132   133  134         2    False
+```
+
+</div>
 
 ## Plotting a simulated series
 
@@ -74,6 +110,8 @@ sim_psy2(100, seed = 1) %>%
 
 Several series can be collected in a `data.frame`, which is also what `radf()` takes, so the same object serves both purposes:
 
+<div class="lang-tabs">
+
 ``` r
 sims <- data.frame(
   psy1 = sim_psy1(100, seed = 1),
@@ -82,6 +120,17 @@ sims <- data.frame(
   blan = sim_blan(100, seed = 4)
 )
 ```
+
+``` python
+sims = pd.DataFrame({
+    "psy1": sim_psy1(100, seed=1),
+    "psy2": sim_psy2(100, seed=2),
+    "evans": sim_evans(100, seed=3),
+    "blan": sim_blan(100, seed=4),
+})
+```
+
+</div>
 
 ``` r
 sims %>%
@@ -113,6 +162,8 @@ The innovation vector is one element shorter than `n` because the first observat
 
 `sim_common()` draws `n_series` series that share one latent bubble plus idiosyncratic noise, which is the design behind the panel test `radf_common()`. `sim_coexplosive()` draws a pair in which `y` is a linear function of a possibly lagged explosive `x`. This is the design behind `cobubble_test()` and `contagion_reg()` (see [the multivariate bubble tests page](/guide/multivariate)):
 
+<div class="lang-tabs">
+
 ``` r
 head(sim_common(n_series = 3, n = 100, seed = 1))
 #>   series_1 series_2 series_3
@@ -131,6 +182,25 @@ head(sim_coexplosive(n = 100, lag = 2, seed = 1))
 #> 5 102.15136  98.06633
 #> 6 104.38871  86.87477
 ```
+
+``` python
+print(sim_common(n_series=3, n=100, seed=1)[:6])
+sim_coexplosive(n=100, lag=2, seed=1)[:6]  # columns [x, y]
+#> [[190.1833  28.8766 189.6762]
+#>  [222.2876  33.7427 221.8347]
+#>  [220.5529  33.5061 220.0554]
+#>  [237.1886  35.9294 236.812 ]
+#>  [226.6466  34.3463 226.1318]
+#>  [220.6256  33.4676 220.2026]]
+#> array([[100.    ,      nan],
+#>        [116.9058,      nan],
+#>        [116.0223,  91.1516],
+#>        [124.7838, 123.0532],
+#>        [119.2274, 119.0532],
+#>        [116.0756, 121.1379]])
+```
+
+</div>
 
 ## Which to reach for
 
