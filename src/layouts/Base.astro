@@ -4,11 +4,14 @@ import "../styles/global.css";
 interface Props {
   title: string;
   description: string;
+  /** Schema.org JSON-LD for this page, serialised into the head. */
+  jsonLd?: Record<string, unknown>;
 }
 
-const { title, description } = Astro.props;
+const { title, description, jsonLd } = Astro.props;
 // Absolute and without a trailing slash, the form the host serves (wrangler.jsonc).
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, "") || "/", Astro.site);
+const image = new URL("/logo.png", Astro.site);
 ---
 
 <!doctype html>
@@ -19,11 +22,18 @@ const canonical = new URL(Astro.url.pathname.replace(/\/$/, "") || "/", Astro.si
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="exuber" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
     <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={canonical} />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body class="min-h-screen antialiased">
     <a
@@ -47,13 +57,22 @@ const canonical = new URL(Astro.url.pathname.replace(/\/$/, "") || "/", Astro.si
         }
         const button = document.createElement("button");
         button.type = "button";
-        button.textContent = "Copy";
+        const svg = (d: string) =>
+          `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+        const copyIcon = svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>');
+        const checkIcon = svg('<path d="M5 12l5 5 9-11"/>');
+        button.innerHTML = copyIcon;
+        button.title = button.ariaLabel = "Copy code";
         button.className =
-          "rounded border border-border bg-void px-2 py-0.5 text-xs text-muted hover:text-ink";
+          "rounded border border-border bg-void p-1.5 text-muted hover:text-ink";
         button.addEventListener("click", async () => {
           await navigator.clipboard.writeText(pre.textContent ?? "");
-          button.textContent = "Copied";
-          setTimeout(() => (button.textContent = "Copy"), 1500);
+          button.innerHTML = checkIcon;
+          button.title = button.ariaLabel = "Copied";
+          setTimeout(() => {
+            button.innerHTML = copyIcon;
+            button.title = button.ariaLabel = "Copy code";
+          }, 1500);
         });
         host.appendChild(button);
       }

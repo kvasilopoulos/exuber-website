@@ -1,4 +1,5 @@
 import { defineConfig } from "astro/config";
+import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
@@ -9,6 +10,13 @@ export default defineConfig({
   site: "https://exuber.kvasilopoulos.com",
   // The guide and replication sections became family pages; see src/redirects.mjs.
   redirects,
+  // Sitemap URLs match the canonical form: no trailing slash (see Base.astro).
+  integrations: [
+    sitemap({
+      filter: (page) => !/\/404\/?$/.test(page),
+      serialize: (item) => ({ ...item, url: item.url.replace(/(.)\/$/, "$1") }),
+    }),
+  ],
 
   markdown: {
     remarkPlugins: [remarkMath],
