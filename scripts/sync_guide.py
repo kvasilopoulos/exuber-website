@@ -5,8 +5,15 @@ knitted with real output, stripped of their YAML header, and written to
 src/content/guide/<slug>.md with figures in public/guide-figs/. Requires R with
 exuber and knitr installed (set R_LIBS if exuber lives in a private library).
 
+An R chunk gets a Python twin when scripts/guide_python/<vignette>.py has a
+cell labelled like the chunk (`# %% <label>`). The cells run against the
+released pyexuber (PYEXUBER below) in a throwaway uv environment, so their
+output is real too, and the pair is shown as R / Python tabs
+(src/components/LangTabs.astro). Chunks without a twin stay R only.
+
     python scripts/sync_guide.py
 """
+import json
 import os
 import re
 import subprocess
@@ -18,6 +25,9 @@ WEB = Path(__file__).resolve().parent.parent
 VIGNETTES = WEB.parent / "exuber" / "vignettes"
 OUT = WEB / "src" / "content" / "guide"
 FIGS = WEB / "public" / "guide-figs"
+PYTHON = WEB / "scripts" / "guide_python"
+# The release readers install with `pip install pyexuber`; bump after a release.
+PYEXUBER = "pyexuber==0.1.0"
 
 # slug, title, blurb, group, order, replication family (or None), vignettes
 PAGES = [
@@ -40,16 +50,48 @@ def knit(vignette: str, tmp: Path) -> str:
     script = (
         "library(knitr);"
         f"opts_chunk$set(fig.path='{tmp.as_posix()}/figs/{vignette}-',dev='svg',fig.width=7,fig.height=3.6);"
+        # Mark each chunk with its label, so pair_python() can find its twin.
+        "opts_chunk$set(guide_label=TRUE);"
+        "knit_hooks$set(guide_label=function(before,options) if (before) paste0('\\n<!--chunk:',options$label,'-->\\n'));"
         f"knit('{(VIGNETTES / (vignette + '.Rmd')).as_posix()}',output='{md.as_posix()}',quiet=TRUE)"
     )
     subprocess.run([os.environ.get("RSCRIPT", "Rscript"), "-e", script], check=True, cwd=tmp)
     return md.read_text(encoding="utf-8")
 
 
-def clean(text: str, vignette: str) -> tuple[str, str]:
+def run_python(vignette: str) -> dict[str, str]:
+    """Run the vignette's Python companion, if any: {chunk label: code + output}."""
+    src = PYTHON / f"{vignette}.py"
+    if not src.exists():
+        return {}
+    cmd = ["uv", "run", "--no-project", "--python", "3.11", "--with", PYEXUBER, "--with", "pandas",
+           "python", "-I", str(WEB / "scripts" / "run_guide_python.py"), str(src)]
+    out = subprocess.run(cmd, check=True, capture_output=True, encoding="utf-8").stdout
+    return json.loads(out)
+
+
+def pair_python(body: str, py: dict[str, str], vignette: str) -> str:
+    """Put each labelled R chunk that has a Python twin into an R / Python tab pair."""
+    used = set()
+
+    def pair(mo):
+        label, r = mo.group(1), mo.group(2)
+        if label not in py:
+            return r
+        used.add(label)
+        return f'<div class="lang-tabs">\n\n{r}\n\n``` python\n{py[label]}\n```\n\n</div>'
+
+    body = re.sub(r"<!--chunk:([\w-]+)-->\s*(``` r\n.*?\n```)(?=\n|$)", pair, body, flags=re.S)
+    unused = set(py) - used
+    assert not unused, f"{vignette}: Python cells with no matching R chunk: {sorted(unused)}"
+    return re.sub(r"\n?<!--chunk:[\w-]+-->\n?", "\n", body)
+
+
+def clean(text: str, vignette: str, py: dict[str, str]) -> tuple[str, str]:
     m = re.match(r"---\n(.*?)\n---\n", text, re.S)
     title = re.search(r'title:\s*"(.*?)"', m.group(1)).group(1) if m else vignette
     body = text[m.end():] if m else text
+    body = pair_python(body, py, vignette)
     body = re.sub(r"\n{3,}", "\n\n", body).strip()
     # vignette("x") -> link to the matching guide page
     def link(mo):
@@ -78,7 +120,7 @@ def main() -> None:
         for slug, title, blurb, group, order, family, vigs in PAGES:
             parts = []
             for v in vigs:
-                vt, body = clean(knit(v, tmp), v)
+                vt, body = clean(knit(v, tmp), v, run_python(v))
                 if len(vigs) > 1:
                     body = re.sub(r"^(#{2,5}) ", lambda m: "#" * (len(m.group(1)) + 1) + " ", body, flags=re.M)
                     body = f"## {vt}\n\n{body}"

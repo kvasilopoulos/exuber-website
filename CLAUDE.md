@@ -68,6 +68,29 @@ script. Each page links to its replication note through the `family` field.
 The guide is the entry point for users. Replication and reference are
 extensions for readers who want to check the work or look up a function.
 
+An R chunk gets a Python tab when `scripts/guide_python/<vignette>.py` has a
+cell `# %% <chunk label>`. The sync runs each companion with
+`scripts/run_guide_python.py` against the released pyexuber (`PYEXUBER` in
+`sync_guide.py`, in a throwaway `uv run --with` environment), so the Python
+output is real too, and it fails on a cell whose label matches no chunk. Leave
+a chunk R only when Python cannot run it: plotting (pyexuber has no
+`autoplot()`), R's bundled `sim_data`, unseeded `rnorm()` draws, or a function
+that changed after the pinned release (`radf_recovery()` until pyexuber 0.2).
+Python seeds numpy, so the same seed gives a different series from R. Seed
+every random call in a companion, including `e = sim_vol_break(..., seed=)`,
+which R covers through `sim_psy1(seed =)` and Python does not. Bump
+`PYEXUBER` after a pyexuber release and re-sync.
+`run_guide_python.py` wraps `exuber.summary()` and `exuber.datestamp()` so
+their results print like R's `summary()` and `datestamp()` (header line, one
+table per series). The values and the 0-based positions are unchanged. Drop
+the wrappers if pyexuber gains print methods of its own.
+
+The reader's language choice is site-wide: `src/lang.ts` stores it, and both
+`CodeTabs.astro` (Detect) and `LangTabs.astro` (the guide pairs) follow it, so
+picking Python anywhere switches every page. On Windows, `subprocess` cannot
+see the Bash `Rscript` wrapper, so pass
+`RSCRIPT="$(Rscript -e 'cat(file.path(R.home("bin"), "Rscript.exe"))')"`.
+
 ## Content sync: generated files, do not hand-edit
 
 Two sections of the site have no source content in this repo. Their content is
