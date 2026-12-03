@@ -26,7 +26,10 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 <Base title={`${title} | exuber`} description={description}>
   <Nav />
   <div
-    class="mx-auto grid max-w-6xl gap-x-12 gap-y-8 px-6 py-10 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_13rem]"
+    class:list={[
+      "mx-auto grid max-w-6xl gap-x-12 gap-y-8 px-6 py-10 lg:grid-cols-[13rem_minmax(0,1fr)]",
+      headings.some((h) => h.depth === 2) && "xl:grid-cols-[13rem_minmax(0,1fr)_13rem]",
+    ]}
   >
     <aside class="lg:sticky lg:top-24 lg:max-h-[calc(100vh-8rem)] lg:self-start lg:overflow-y-auto lg:overflow-x-hidden">
       {
