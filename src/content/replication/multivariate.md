@@ -11,12 +11,12 @@ This file covers tests for many series at once. They ask whether a bubble is sha
 
 `radf()` returns `bsadf_panel` and `gsadf_panel` (`exuber/R/radf_.R`), but these are a panel average of independently estimated univariate BSADF sequences (`apply(bsadf, 1, mean)` followed by `max()`). They detect bubbles somewhere in the panel on average. They do not detect a shared latent bubble, lead and lag co-movement, migration or contagion, which is what the methods below add.
 
-| Method | Paper | Status |
+| Method | Paper | Notes |
 |---|---|---|
-| [Common-bubble detection (PCA + PSY)](#common-bubble-detection-via-pca--psy) | Chen, Phillips & Shi (2020/2023) | done (including `radf_common_cv()`) |
+| [Common-bubble detection (PCA + PSY)](#common-bubble-detection-via-pca--psy) | Chen, Phillips & Shi (2020/2023) | `radf_common()`, `radf_common_cv()` |
 | [Bubble migration](#bubble-migration) | Phillips & Yu (2011) | evaluated, no new code needed |
-| [Co-bubble test](#co-bubble-test) | Evripidou, Harvey, Leybourne & Sollis (2022) | done |
-| [Contagion regression](#contagion-regression) | Greenaway-McGrevy & Phillips (2015/2016) | done (the automatic delay search of eq. 8 is not included) |
+| [Co-bubble test](#co-bubble-test) | Evripidou, Harvey, Leybourne & Sollis (2022) | `cobubble_test()` |
+| [Contagion regression](#contagion-regression) | Greenaway-McGrevy & Phillips (2015/2016) | `contagion_reg()`, without the automatic delay search of eq. 8 |
 
 All papers are listed in [references.md](/replication/references#multivariate).
 

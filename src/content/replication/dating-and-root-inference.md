@@ -5,14 +5,14 @@ order: 2
 ---
 Once `radf()` or `datestamp()` has flagged an episode as explosive, two questions follow. **Dating** asks when the episode started, ended or recovered. **Root inference** asks how explosive it was: what the autoregressive root $\rho$ is, what confidence interval it carries and how fast the series was doubling. The two sit in one file because they are consecutive steps in the exuber workflow (`radf()`, then `datestamp()`, then a sub-sample, then refinement). The methods share little statistical machinery. Status labels are the ones used in [volatility-robustness.md](/replication/volatility-robustness).
 
-| Method | Paper | Status |
+| Method | Paper | Notes |
 |---|---|---|
-| [SSR/BIC dating, PDC/KS route](#ssrbic-dating-vs-psy-recursive-dating) | Pang, Du & Chong (2021); Kurozumi & Skrobotov (2023) | done |
-| [SSR/BIC dating, HLS/HLW route](#ssrbic-dating-vs-psy-recursive-dating) | Harvey, Leybourne & Sollis (2017); Harvey, Leybourne & Whitehouse (2020) | done (single-bubble HLS and multi-bubble HLW) |
-| [Root inference (Cauchy CI and normal-t CI)](#root-inference) | Phillips & Magdalinos (2007); Guo, Sun & Wang (2019) | done |
-| [Improved retrospective dating](#improved-retrospective-dating) | Kejriwal, Nguyen & Perron (2025) | done (single bubble, and multi-bubble dynamic programme `dating_knp(breaks = )`) |
-| [WLS dating under time-varying volatility](#wls-dating-under-time-varying-volatility) | Kurozumi & Skrobotov (2023) | done |
-| [Reverse-regression recovery dating](#reverse-regression-recovery-dating) | Phillips & Shi (2014/2019) | done (with a minimum-duration option for $f_c$) |
+| [SSR/BIC dating, PDC/KS route](#ssrbic-dating-vs-psy-recursive-dating) | Pang, Du & Chong (2021); Kurozumi & Skrobotov (2023) | `dating_pdc()` |
+| [SSR/BIC dating, HLS/HLW route](#ssrbic-dating-vs-psy-recursive-dating) | Harvey, Leybourne & Sollis (2017); Harvey, Leybourne & Whitehouse (2020) | `dating_hls()` for a single bubble, `dating_hlw()` for several |
+| [Root inference (Cauchy CI and normal-t CI)](#root-inference) | Phillips & Magdalinos (2007); Guo, Sun & Wang (2019) | `rootstamp()` |
+| [Improved retrospective dating](#improved-retrospective-dating) | Kejriwal, Nguyen & Perron (2025) | `dating_knp()`, for a single bubble and, with `breaks = `, for several by dynamic programming |
+| [WLS dating under time-varying volatility](#wls-dating-under-time-varying-volatility) | Kurozumi & Skrobotov (2023) | `dating_pdc(type = "wls")` |
+| [Reverse-regression recovery dating](#reverse-regression-recovery-dating) | Phillips & Shi (2014/2019) | `radf_recovery()`, with a minimum-duration option for $f_c$ |
 
 All papers are listed in [references.md](/replication/references#dating-and-root-inference).
 

@@ -176,8 +176,8 @@
     "fn": "radf_recovery",
     "check": "structural invariant + Monte Carlo bias/false-detection rate + min_duration",
     "kind": "clean",
-    "verdict": "clean since 2026-12-03",
-    "detail": "the reverse-GSADF gate gives 4.5% false detection (29% without it, the same as the forward pointwise boundary). With the literal rule (min_duration = 0) f_c is 13 observations late; min_duration = psy_ds(n) cuts its mean absolute error from 18.8 to 7.6."
+    "verdict": "clean",
+    "detail": "the reverse-GSADF gate, in place since 2026-12-03, gives 4.5% false detection (29% without it, the same as the forward pointwise boundary). With the literal rule (min_duration = 0) f_c is 13 observations late; min_duration = psy_ds(n) cuts its mean absolute error from 18.8 to 7.6."
   },
   {
     "item": "Quantile-based global test (Wu, Shi & Wu 2025)",
@@ -212,8 +212,8 @@
     "fn": "monitor_quantile",
     "check": "formula-exact vs. brute-force quantreg::rq() on the same resample + burn-in invariance + Monte Carlo size against the asymptotic and the exact finite-sample boundary (radf_qpwy_bootstrap_validation.R) + Epanechnikov-kernel check (radf_qpwy_kernel_check.R)",
     "kind": "clean",
-    "verdict": "clean. The one oversized row, QPSY with t3 innovations at tau = 0.9 and n = 60",
-    "detail": "10% with 99 replicates), is 6.2% with 499 replicates, close to the default nrep = 500, against 4.4% for the exact boundary on the same 160 series (radf_qpwy_bootstrap_b499_check.R"
+    "verdict": "clean",
+    "detail": "one row was oversized with 99 replicates (10%), QPSY with t3 innovations at tau = 0.9 and n = 60. With 499 replicates, close to the default nrep = 500, it is 6.2%, against 4.4% for the exact boundary on the same 160 series (radf_qpwy_bootstrap_b499_check.R)."
   },
   {
     "item": "SSR/BIC dating, HLS route (Harvey, Leybourne & Sollis 2017)",

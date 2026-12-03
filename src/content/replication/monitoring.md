@@ -7,13 +7,13 @@ Monitoring asks a different question from the retrospective tests. Instead of te
 
 Status labels are the ones used in [volatility-robustness.md](/replication/volatility-robustness).
 
-| Method | Paper | Status |
+| Method | Paper | Notes |
 |---|---|---|
-| [Recursive monitoring, Family A: `monitor()`](#recursive-monitoring-monitor) | Phillips & Shi (2020) | done |
-| [CUSUM and CUSUMV: `monitor_cusum()`](#cusum-monitor_cusum) | Homm & Breitung (2012); Astill et al. (2023) | done, including the finite-sample boundary of Homm & Breitung |
-| [FLUC statistic: `monitor(boundary = "fluc")`](#fluc-monitorboundary--fluc) | Homm & Breitung (2012) | done |
-| [Closed-form SADF and GSADF boundaries](#kurozumi-2020-2021-sadf-and-gsadf-boundaries) | Kurozumi (2020) | done: `monitor(boundary = "kurozumi", s0 = 0/0.4/0.8)` |
-| [LBI test and sequential monitoring](#breitung--diegel-2025-lbi-test-and-sequential-extension) | Breitung & Diegel (2025) | done: `lbi_test()`, `monitor_lbi()` with the constant boundary `mCUSUM`/`wCUSUM` |
+| [Recursive monitoring, Family A: `monitor()`](#recursive-monitoring-monitor) | Phillips & Shi (2020) | |
+| [CUSUM and CUSUMV: `monitor_cusum()`](#cusum-monitor_cusum) | Homm & Breitung (2012); Astill et al. (2023) | includes the finite-sample boundary of Homm & Breitung |
+| [FLUC statistic: `monitor(boundary = "fluc")`](#fluc-monitorboundary--fluc) | Homm & Breitung (2012) | |
+| [Closed-form SADF and GSADF boundaries](#kurozumi-2020-2021-sadf-and-gsadf-boundaries) | Kurozumi (2020) | `monitor(boundary = "kurozumi", s0 = 0/0.4/0.8)` |
+| [LBI test and sequential monitoring](#breitung--diegel-2025-lbi-test-and-sequential-extension) | Breitung & Diegel (2025) | `lbi_test()`, and `monitor_lbi()` with the constant boundary `mCUSUM`/`wCUSUM` |
 
 All papers are listed in [references.md](/replication/references#monitoring).
 
@@ -30,9 +30,9 @@ All papers are listed in [references.md](/replication/references#monitoring).
 
 **Family A** compares a training maximum with the monitoring statistic (AHLST, Whitehouse et al., Phillips & Shi). The sample is split into a training period $t = 1, \dots, T^*$, assumed free of bubbles, and a monitoring period $t = T^*+1, \dots, T$. A recursive statistic $A_{e,k}$ is computed over sub-samples of fixed length $k$ in both periods. The training maximum $A^*_{\max} = \max A_{e,k}$ becomes a fixed critical value, and monitoring rejects $H_0$ at the first $e$ with $A_{e,k} > A^*_{\max}$. AHLST prove a closed-form asymptotic false-positive rate (FPR) that depends only on the ratio of training to monitoring length (eq. 6 below). Phillips & Shi use a bootstrap in place of the closed form.
 
-**Family B** uses CUSUM and Page-CUSUM detectors (Homm & Breitung, Astill et al., Kurozumi's CUSUM variant, Horváth & Trapani, Breitung & Diegel). A partial sum of standardised first differences $\Delta y_t$ is accumulated from the end of the training sample and compared with a boundary that grows with $t$, for example $c_t \sqrt t$. The boundary is chosen so that the cumulative false-alarm probability over the whole, possibly infinite, monitoring horizon stays below $\alpha$. This is a running standardised sum, not a recursive ADF regression. The volatility-robust variants replace the standardisation by a kernel spot-variance estimate, which resembles the kernel machinery of [SBZ](/replication/volatility-robustness#sbz-wls--kernel-volatility). Horváth & Trapani extend the idea to random-coefficient autoregressions (RCA) with weighted CUSUM and Page-CUSUM detectors that work for transitions in both directions between stationary and explosive regimes.
+**Family B** uses CUSUM and Page-CUSUM detectors (Homm & Breitung, Astill et al., Kurozumi's CUSUM variant, Horváth & Trapani, Breitung & Diegel). A partial sum of standardised first differences $\Delta y_t$ is accumulated from the end of the training sample and compared with a boundary that grows with $t$, for example $c_t \sqrt t$. The boundary is chosen so that the cumulative false-alarm probability over the whole, possibly infinite, monitoring horizon stays below $\alpha$. This is a running standardised sum, not a recursive ADF regression. The volatility-robust variants replace the standardisation by a kernel spot-variance estimate, which resembles the kernel machinery of [SBZ](/replication/volatility-robustness#wls-test-and-union). Horváth & Trapani extend the idea to random-coefficient autoregressions (RCA) with weighted CUSUM and Page-CUSUM detectors that work for transitions in both directions between stationary and explosive regimes.
 
-Kurozumi (2020) places SADF/GSADF-type (Family A) and CUSUM-type (Family B) monitoring in one asymptotic framework, derives monitoring-period critical values for both and studies the detection delay separately. CUSUM detects an early, short bubble faster, and ADF/BSADF-type detectors detect a middle-to-late bubble faster. A union of rejections that combines BSADF and CUSUM is possible, and is the monitoring counterpart of the [SBZ union statistic](/replication/volatility-robustness#sbz-wls--kernel-volatility).
+Kurozumi (2020) places SADF/GSADF-type (Family A) and CUSUM-type (Family B) monitoring in one asymptotic framework, derives monitoring-period critical values for both and studies the detection delay separately. CUSUM detects an early, short bubble faster, and ADF/BSADF-type detectors detect a middle-to-late bubble faster. A union of rejections that combines BSADF and CUSUM is possible, and is the monitoring counterpart of the [SBZ union statistic](/replication/volatility-robustness#wls-test-and-union).
 
 ## Recursive monitoring: `monitor()`
 

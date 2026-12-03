@@ -5,9 +5,9 @@ order: 5
 ---
 This file covers methods that address the same problem, detecting explosive or bubble dynamics, from outside the ADF/SADF/GSADF/BSADF recursive-regression family around which exuber is built.
 
-| Method | Paper | Status |
+| Method | Paper | Notes |
 |---|---|---|
-| [Quantile-based detection](#quantile-based-detection) | Wu, Shi & Wu (2025) | the global test, `QPWY` and `QPSY` monitoring are done, with an asymptotic and a bootstrap boundary (the asymptotic one is oversized away from the median) |
+| [Quantile-based detection](#quantile-based-detection) | Wu, Shi & Wu (2025) | `quantile_test()`, and `monitor_quantile()` for `QPWY` and `QPSY`, with an asymptotic and a bootstrap boundary. The asymptotic one is oversized away from the median |
 
 The quantile papers are from the *JTSA* 46(5) special issue. See [references.md](/replication/references).
 

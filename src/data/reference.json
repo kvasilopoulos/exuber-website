@@ -3648,10 +3648,11 @@
       "aliases": [
         "autoplot.radf_obj",
         "autoplot2.radf_obj",
-        "shade"
+        "shade",
+        "shade_exceedance"
       ],
       "title": "Plotting radf models",
-      "usage": "autoplot(\n  object,\n  cv = NULL,\n  sig_lvl = 95,\n  option = c(\"gsadf\", \"sadf\"),\n  min_duration = 0L,\n  select_series = NULL,\n  nonrejected = FALSE,\n  shade_opt = shade(),\n  trunc = TRUE,\n  include_negative = \"DEPRECATED\",\n  ...\n)\n\nautoplot2(\n  object,\n  cv = NULL,\n  sig_lvl = 95,\n  option = c(\"gsadf\", \"sadf\"),\n  min_duration = 0L,\n  select_series = NULL,\n  nonrejected = FALSE,\n  trunc = TRUE,\n  shade_opt = shade(),\n  ...\n)\n\nshade(\n  fill = \"grey55\",\n  fill_negative = fill,\n  fill_ongoing = NULL,\n  opacity = 0.3,\n  ...\n)",
+      "usage": "autoplot(\n  object,\n  cv = NULL,\n  sig_lvl = 95,\n  option = c(\"gsadf\", \"sadf\"),\n  min_duration = 0L,\n  select_series = NULL,\n  nonrejected = FALSE,\n  shade_opt = shade(),\n  trunc = TRUE,\n  include_negative = \"DEPRECATED\",\n  ...\n)\n\nautoplot2(\n  object,\n  cv = NULL,\n  sig_lvl = 95,\n  option = c(\"gsadf\", \"sadf\"),\n  min_duration = 0L,\n  select_series = NULL,\n  nonrejected = FALSE,\n  trunc = TRUE,\n  shade_opt = shade(),\n  ...\n)\n\nshade(\n  fill = \"grey55\",\n  fill_negative = fill,\n  fill_ongoing = NULL,\n  opacity = 0.3,\n  ...\n)\n\nshade_exceedance(fill = \"#C44E52\", opacity = 0.35, ...)",
       "description": [
         [
           {
@@ -3911,7 +3912,46 @@
             },
             {
               "t": "text",
-              "v": " function."
+              "v": " function.\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "shade_exceedance()"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " fills the area between the critical value and the\nstatistic instead, only within the dated episodes; it works with\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "autoplot"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " and not with "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "autoplot2"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", which draws no critical value."
             }
           ]
         },
@@ -4154,7 +4194,7 @@
         ]
       },
       "format": null,
-      "examples": "rsim_data <- radf(sim_data_wdate)\n\nautoplot(rsim_data)\n\n# Modify facet_wrap options through ellipsis\nautoplot(rsim_data, scales = \"free_y\", dir = \"v\")\n\n# Modify the shading options\nautoplot(rsim_data, shade_opt = shade(fill = \"pink\", opacity = 0.5))\n\n# Allow for nonrejected series to be plotted\nautoplot(rsim_data, nonrejected = TRUE)\n\n# Remove the shading completely (2 ways)\nautoplot(rsim_data, shade_opt = NULL)\nautoplot(rsim_data, shade_opt = shade(opacity = 0))\n\n# Plot only the series with the shading options\nautoplot2(rsim_data)\nautoplot2(rsim_data, trunc = FALSE) # keep the minw period\n\n# We will need ggplot2 from here on out\nlibrary(ggplot2)\n\n# Change (overwrite) color, size or linetype\nautoplot(rsim_data) +\n  scale_color_manual(values = c(\"black\", \"black\")) +\n  scale_linewidth_manual(values = c(0.9, 1)) +\n  scale_linetype_manual(values = c(\"solid\", \"solid\"))\n\n# Change names through labeller (first way)\ncustom_labels <- c(\"psy1\" = \"new_name_for_psy1\", \"psy2\" = \"new_name_for_psy2\")\nautoplot(rsim_data, labeller = labeller(.default = label_value, id = as_labeller(custom_labels)))\n\n# Change names through labeller (second way)\ncustom_labels2 <- series_names(rsim_data)\nnames(custom_labels2) <- custom_labels2\ncustom_labels2[c(3, 5)] <- c(\"Evans\", \"Blanchard\")\nautoplot(rsim_data, labeller = labeller(id = custom_labels2))\n\n# Or change names before plotting\nseries_names(rsim_data) <- LETTERS[1:5]\nautoplot(rsim_data)\n\n# Change Theme options\nautoplot(rsim_data) +\n  theme(legend.position = \"right\")",
+      "examples": "rsim_data <- radf(sim_data_wdate)\n\nautoplot(rsim_data)\n\n# Modify facet_wrap options through ellipsis\nautoplot(rsim_data, scales = \"free_y\", dir = \"v\")\n\n# Modify the shading options\nautoplot(rsim_data, shade_opt = shade(fill = \"pink\", opacity = 0.5))\n\n# Allow for nonrejected series to be plotted\nautoplot(rsim_data, nonrejected = TRUE)\n\n# Fill the area where the statistic exceeds the critical value\nautoplot(rsim_data, shade_opt = shade_exceedance())\n\n# Remove the shading completely (2 ways)\nautoplot(rsim_data, shade_opt = NULL)\nautoplot(rsim_data, shade_opt = shade(opacity = 0))\n\n# Plot only the series with the shading options\nautoplot2(rsim_data)\nautoplot2(rsim_data, trunc = FALSE) # keep the minw period\n\n# We will need ggplot2 from here on out\nlibrary(ggplot2)\n\n# Change (overwrite) color, size or linetype\nautoplot(rsim_data) +\n  scale_color_manual(values = c(\"black\", \"black\")) +\n  scale_linewidth_manual(values = c(0.9, 1)) +\n  scale_linetype_manual(values = c(\"solid\", \"solid\"))\n\n# Change names through labeller (first way)\ncustom_labels <- c(\"psy1\" = \"new_name_for_psy1\", \"psy2\" = \"new_name_for_psy2\")\nautoplot(rsim_data, labeller = labeller(.default = label_value, id = as_labeller(custom_labels)))\n\n# Change names through labeller (second way)\ncustom_labels2 <- series_names(rsim_data)\nnames(custom_labels2) <- custom_labels2\ncustom_labels2[c(3, 5)] <- c(\"Evans\", \"Blanchard\")\nautoplot(rsim_data, labeller = labeller(id = custom_labels2))\n\n# Or change names before plotting\nseries_names(rsim_data) <- LETTERS[1:5]\nautoplot(rsim_data)\n\n# Change Theme options\nautoplot(rsim_data) +\n  theme(legend.position = \"right\")",
       "references": null,
       "seealso": null,
       "source": null,

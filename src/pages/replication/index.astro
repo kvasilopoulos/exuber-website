@@ -74,7 +74,7 @@ const link = "text-ink underline decoration-border underline-offset-4 hover:deco
               <p class="text-[13px] leading-snug text-muted">{r.check || "Unit tests"}</p>
               <div>
                 <span class={`inline-block rounded-full border px-2 py-0.5 text-sm ${chip[r.kind]}`}>{r.verdict}</span>
-                {r.kind !== "clean" && r.detail && <p class="mt-1.5 text-xs leading-snug text-muted">{r.detail}</p>}
+                {r.detail &&<p class="mt-1.5 text-xs leading-snug text-muted">{r.detail}</p>}
               </div>
             </li>
           ))}
