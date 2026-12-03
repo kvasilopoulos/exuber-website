@@ -39,6 +39,12 @@
   // Field weights: title, then description, then prose, then code/examples.
   const W = { t: 100, d: 20, x: 5, e: 2 };
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const split = (q) => q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  // One case-insensitive pattern for all terms, longest first so "radf_crit"
+  // wins over "radf". The capture group keeps the matches when splitting.
+  const pattern = (terms) =>
+    new RegExp(`(${[...terms].sort((a, b) => b.length - a.length).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
+  const mark = (s, rx) => s.split(rx).map((p, i) => (i % 2 ? `<mark class="rounded-sm bg-explosive/20 text-inherit">${esc(p)}</mark>` : esc(p))).join("");
 
   const score = (e, terms, phrase) => {
     let total = 0;
@@ -71,7 +77,7 @@
 
   const render = (q) => {
     const phrase = q.trim().toLowerCase();
-    const terms = phrase.split(/\s+/).filter(Boolean);
+    const terms = split(q);
     if (!index || !terms.length) {
       list.innerHTML = index || !terms.length ? "" : `<li class="px-3 py-2 text-muted">Loading…</li>`;
       return;
@@ -81,13 +87,14 @@
       .filter(Boolean)
       .sort((a, b) => b.total - a.total || a.e.t.length - b.e.t.length)
       .slice(0, 30);
+    const rx = pattern(terms);
     list.innerHTML = hits.length
       ? hits
           .map(
             ({ e, where }) =>
-              `<li><a href="${e.u}" class="block rounded px-3 py-2 hover:bg-panel-hi focus-visible:bg-panel-hi">${esc(e.t)}` +
+              `<li><a href="${e.u}" class="block rounded px-3 py-2 hover:bg-panel-hi focus-visible:bg-panel-hi">${mark(e.t, rx)}` +
               (e.s ? `<span class="ml-2 text-xs text-muted">${esc(e.s)}</span>` : "") +
-              (where ? `<span class="mt-0.5 block truncate text-xs text-muted">${esc(snippet(e, where))}</span>` : "") +
+              (where ? `<span class="mt-0.5 block truncate text-xs text-muted">${mark(snippet(e, where), rx)}</span>` : "") +
               `</a></li>`,
           )
           .join("")
@@ -116,8 +123,67 @@
     load();
   };
 
+  // Highlight every visible match in <main> and scroll to the first one at or
+  // after the section the result points to. Without a match there (math or
+  // code split across elements), stay at the section heading.
+  const locate = (terms, hash) => {
+    const main = document.getElementById("main");
+    if (!main || !terms.length) return;
+    const anchor = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+    const rx = pattern(terms);
+    const ranges = [];
+    let first = null;
+    const walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walk.nextNode()); ) {
+      const ms = [...n.data.matchAll(rx)];
+      const el = n.parentElement;
+      if (!ms.length || el.closest(".katex-mathml") || el.checkVisibility?.() === false) continue;
+      for (const m of ms) {
+        const r = new Range();
+        r.setStart(n, m.index);
+        r.setEnd(n, m.index + m[0].length);
+        ranges.push(r);
+        if (!first && (!anchor || anchor.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING)) first = r;
+      }
+    }
+    if (window.CSS?.highlights) {
+      CSS.highlights.set("search", new Highlight(...ranges));
+      CSS.highlights.set("search-current", new Highlight(...ranges.filter((r) => r.startContainer === first?.startContainer)));
+    }
+    (first ? first.startContainer.parentElement : anchor)?.scrollIntoView({ block: first ? "center" : "start" });
+  };
+
+  // Same page: update the URL and locate now. Another page: hand the terms
+  // over through sessionStorage and locate once it has loaded.
+  list.addEventListener("click", (ev) => {
+    const a = ev.target.closest("a");
+    if (!a) return;
+    const terms = split(input.value);
+    dialog.close();
+    if (a.pathname.replace(/\/$/, "") === location.pathname.replace(/\/$/, "")) {
+      ev.preventDefault();
+      history.pushState(null, "", a.href);
+      locate(terms, a.hash);
+    } else {
+      try {
+        sessionStorage.setItem("search-terms", JSON.stringify(terms));
+      } catch {}
+    }
+  });
+  addEventListener("load", () => {
+    let terms = null;
+    try {
+      terms = JSON.parse(sessionStorage.getItem("search-terms"));
+      sessionStorage.removeItem("search-terms");
+    } catch {}
+    if (Array.isArray(terms)) locate(terms, location.hash);
+  });
+
   document.querySelectorAll("[data-search-open]").forEach((b) => b.addEventListener("click", open));
   input.addEventListener("input", () => render(input.value));
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") list.querySelector("a")?.click();
+  });
   dialog.addEventListener("click", (e) => {
     if (e.target === dialog) dialog.close();
   });
@@ -125,6 +191,8 @@
     if (e.key === "/" && !dialog.open && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) {
       e.preventDefault();
       open();
+    } else if (e.key === "Escape" && !dialog.open) {
+      window.CSS?.highlights?.clear();
     }
   });
 </script>

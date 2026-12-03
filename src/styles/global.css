@@ -41,6 +41,16 @@
   color: var(--color-ink);
 }
 
+/* Search hits on the page (Search.astro); Escape clears them. Kept as two
+   rules: a browser without ::highlight would drop a combined selector list. */
+::highlight(search) {
+  background: color-mix(in srgb, var(--color-explosive) 18%, transparent);
+}
+
+::highlight(search-current) {
+  background: color-mix(in srgb, var(--color-explosive) 45%, transparent);
+}
+
 :focus-visible {
   outline: 2px solid var(--color-explosive);
   outline-offset: 2px;
