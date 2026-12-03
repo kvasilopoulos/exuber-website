@@ -15,6 +15,7 @@ const { tabs } = Astro.props;
           type="button"
           role="tab"
           data-tab={i}
+          data-lang={t.lang}
           aria-selected={i === 0}
           class="border-r border-border px-4 py-2 text-sm text-muted transition-colors hover:text-ink aria-selected:bg-void aria-selected:text-ink aria-selected:shadow-[inset_0_-2px_0_var(--color-explosive)]"
         >
@@ -42,16 +43,37 @@ const { tabs } = Astro.props;
 </style>
 
 <script>
-  document.querySelectorAll<HTMLElement>("[data-tabs]").forEach((root) => {
+  // The tabs follow the site-wide language (src/lang.ts): picking R, Python or
+  // C++ here also switches the guide pages, and the reverse.
+  import { getLang, onLang, setLang } from "../lang";
+
+  const roots = [...document.querySelectorAll<HTMLElement>("[data-tabs]")];
+
+  const show = (root: HTMLElement, btn: HTMLElement) => {
+    root.querySelectorAll<HTMLElement>("[data-tab]").forEach((b) => {
+      b.setAttribute("aria-selected", String(b === btn));
+    });
+    root.querySelectorAll<HTMLElement>("[data-panel]").forEach((p) => {
+      p.hidden = p.dataset.panel !== btn.dataset.tab;
+    });
+  };
+
+  // A set without a tab in that language keeps what it shows.
+  const select = (lang: string) => {
+    for (const root of roots) {
+      const btn = root.querySelector<HTMLElement>(`[data-lang="${CSS.escape(lang)}"]`);
+      if (btn) show(root, btn);
+    }
+  };
+
+  for (const root of roots) {
     root.addEventListener("click", (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLElement>("[data-tab]");
-      if (!btn) return;
-      root.querySelectorAll<HTMLElement>("[data-tab]").forEach((b) => {
-        b.setAttribute("aria-selected", String(b === btn));
-      });
-      root.querySelectorAll<HTMLElement>("[data-panel]").forEach((p) => {
-        p.hidden = p.dataset.panel !== btn.dataset.tab;
-      });
+      if (btn) setLang(btn.dataset.lang!);
     });
-  });
+  }
+
+  const saved = getLang();
+  if (saved) select(saved);
+  onLang(select);
 </script>

@@ -1,0 +1,66 @@
+---
+// R / Python tabs for knitted guide pages. scripts/sync_guide.py wraps an R
+// chunk and its Python twin in <div class="lang-tabs">, and this component
+// adds the tab bar. The choice is the site-wide one in src/lang.ts, shared with
+// CodeTabs.astro. Visibility is driven by CSS from data-active, so it
+// works whether or not Base.astro's copy-button script has already wrapped
+// each <pre> in a .code-block div. Without JavaScript both blocks show.
+---
+
+<style is:global>
+  .lang-tabs {
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 1.25rem 0;
+  }
+  .lang-tabs pre.astro-code {
+    border-radius: 0;
+    margin: 0;
+  }
+  .lang-tabs[data-active="r"] :is(.code-block:has(> pre[data-language="python"]), pre[data-language="python"]),
+  .lang-tabs[data-active="python"] :is(.code-block:has(> pre[data-language="r"]), pre[data-language="r"]) {
+    display: none;
+  }
+</style>
+
+<script>
+  import { getLang, onLang, setLang } from "../lang";
+
+  const LABEL: Record<string, string> = { r: "R", python: "Python" };
+  const groups = [...document.querySelectorAll<HTMLElement>(".lang-tabs")];
+
+  // Pairs are R and Python only, so another choice (C++ on Detect) shows R.
+  const select = (lang: string) => {
+    const shown = lang === "python" ? "python" : "r";
+    for (const g of groups) {
+      g.dataset.active = shown;
+      g.querySelectorAll<HTMLElement>("[data-lang-tab]").forEach((b) => {
+        b.setAttribute("aria-selected", String(b.dataset.langTab === shown));
+      });
+    }
+  };
+
+  for (const g of groups) {
+    const langs = [...g.querySelectorAll<HTMLElement>("pre[data-language]")].map((p) => p.dataset.language!);
+    const bar = document.createElement("div");
+    bar.setAttribute("role", "tablist");
+    bar.setAttribute("aria-label", "Language");
+    bar.className = "flex border-b border-border bg-panel-hi";
+    for (const lang of langs) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.dataset.langTab = lang;
+      b.textContent = LABEL[lang] ?? lang;
+      b.className =
+        "border-r border-border px-4 py-2 text-sm text-muted transition-colors hover:text-ink aria-selected:bg-void aria-selected:text-ink aria-selected:shadow-[inset_0_-2px_0_var(--color-explosive)]";
+      b.addEventListener("click", () => setLang(lang));
+      bar.appendChild(b);
+    }
+    g.prepend(bar);
+  }
+
+  select(getLang() ?? "r");
+  onLang(select);
+</script>
