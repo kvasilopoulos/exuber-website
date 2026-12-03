@@ -2,7 +2,9 @@
   "name": "kvasilopoulos-exuber",
   "compatibility_date": "2026-11-01",
   // Astro static build (npm run build) served as Workers assets
-  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  // drop-trailing-slash serves /detect/index.html at /detect, the form every
+  // link, canonical and redirect on the site uses
+  "assets": { "directory": "./dist", "not_found_handling": "404-page", "html_handling": "drop-trailing-slash" },
   "routes": [
     { "pattern": "exuber.kvasilopoulos.com", "custom_domain": true }
   ]

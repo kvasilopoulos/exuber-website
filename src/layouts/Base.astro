@@ -7,6 +7,8 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+// Absolute and without a trailing slash, the form the host serves (wrangler.jsonc).
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, "") || "/", Astro.site);
 ---
 
 <!doctype html>
@@ -21,7 +23,7 @@ const { title, description } = Astro.props;
     <meta property="og:description" content={description} />
     <meta name="twitter:card" content="summary" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="canonical" href={Astro.url.pathname} />
+    <link rel="canonical" href={canonical} />
   </head>
   <body class="min-h-screen antialiased">
     <a
