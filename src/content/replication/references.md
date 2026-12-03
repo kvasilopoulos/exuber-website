@@ -74,6 +74,7 @@ the paper library holds local PDF copies of all 52 papers, linked inline. Harvey
 | Evripidou, A.C., Harvey, D.I., Leybourne, S.J. & Sollis, R. (2022). "Testing for Co-explosive Behaviour in Financial Time Series." *OBES*, 84(3), 624-650. `doi:10.1111/obes.12487` | open (institutional access) | evaluated |
 | Phillips, P.C.B. & Yu, J. (2011). "Dating the Timeline of Financial Bubbles During the Subprime Crisis." *Quantitative Economics*, 2(3), 455-491. `doi:10.3982/QE82` | open (Cowles DP 1770) | evaluated, no new code needed |
 | Greenaway-McGrevy, R. & Phillips, P.C.B. (2015/2016). "Hot Property in New Zealand: Empirical Evidence of Housing Bubbles in the Metropolitan Centres." *NZ Economic Papers*, 50(1), 88-113. Working paper: Cowles Foundation DP 2004. | open | evaluated, not implemented |
+| Astill, S., Taylor, A.M.R., Kellard, N. & Korkos, I. (2023). "Using covariates to improve the efficacy of univariate bubble detection methods." *J. Empirical Finance*, 70, 342-366. `doi:10.1016/j.jempfin.2022.12.008` | open (CC BY) via the Essex repository | evaluated, not implemented, see open-research-directions.md |
 
 ## Open research directions
 

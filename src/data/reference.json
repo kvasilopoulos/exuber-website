@@ -3824,7 +3824,20 @@
           "desc": [
             {
               "t": "text",
-              "v": "The minimum duration of an explosive period for it to be\nreported (default = 0)."
+              "v": "The minimum duration of an explosive period for it to be\nreported (default = 0). With "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "option = \"svadf\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " it applies both to the run\nabove the origination threshold and to the run below the collapse threshold."
             }
           ]
         },
@@ -3842,7 +3855,41 @@
           "desc": [
             {
               "t": "text",
-              "v": "If TRUE, plot all series, whether or not they reject the null at the 5 percent significance level."
+              "v": "If TRUE, plot all series, whether or not they reject the null\nat the level set by "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "sig_lvl"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ". A series that does not reject is drawn\nwithout shading, because "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "link",
+                  "topic": "datestamp",
+                  "external": false,
+                  "href": null,
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "datestamp"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " gives it no episodes."
             }
           ]
         },
@@ -3952,7 +3999,41 @@
           "desc": [
             {
               "t": "text",
-              "v": "The shade color for the exuberance periods with a positive signal."
+              "v": "The shade color for the episodes with a positive "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Signal"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", an\nexplosive rise (see "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "link",
+                  "topic": "datestamp",
+                  "external": false,
+                  "href": null,
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "datestamp"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ")."
             }
           ]
         },
@@ -3961,7 +4042,46 @@
           "desc": [
             {
               "t": "text",
-              "v": "The shade color for the exuberance periods with a negative\nsignal, that is, from series that do not reject the null hypothesis."
+              "v": "The shade color for the episodes with a negative\n"
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Signal"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", an explosive fall. A panel has no "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Signal"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", and all its\nepisodes use "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "fill"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "."
             }
           ]
         },
@@ -3970,7 +4090,33 @@
           "desc": [
             {
               "t": "text",
-              "v": "The shade color for the exuberance periods that are ongoing."
+              "v": "The shade color for the episodes that are still running at\nthe end of the sample. When it is "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "NULL"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " (the default), those episodes\ntake the color of their "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Signal"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "."
             }
           ]
         },
@@ -6751,7 +6897,46 @@
           },
           {
             "t": "text",
-            "v": " also stores a vector that takes the value 1 when there is a period of explosive behavior and 0 otherwise. You can use it as a dummy variable for the occurrence of exuberance."
+            "v": " also stores a matrix in the attribute "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "\"dummy\""
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", with one column for each series that was dated. It is 1 in the periods of the reported episodes and 0 otherwise, so it follows "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "min_duration"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ", and it is "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "NA"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " over the padded region of an uneven panel. You can use it as a dummy variable for the occurrence of exuberance."
           }
         ]
       ],
@@ -6805,7 +6990,20 @@
           "desc": [
             {
               "t": "text",
-              "v": "The minimum duration of an explosive period for it to be\nreported (default = 0)."
+              "v": "The minimum duration of an explosive period for it to be\nreported (default = 0). With "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "option = \"svadf\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " it applies both to the run\nabove the origination threshold and to the run below the collapse threshold."
             }
           ]
         },
@@ -6984,7 +7182,7 @@
           "desc": [
             {
               "t": "text",
-              "v": "logical. Whether to apply the datestamping technique to the\nseries that do not reject the null hypothesis. It is ignored when\n"
+              "v": "logical. Whether to return a table for every series, also\nfor those that do not reject the null hypothesis. A series that does not\nreject has no episodes, so its table is empty: without evidence of explosive\nbehaviour over the whole sample, the crossings of the date-by-date critical\nvalue are taken as chance. It is ignored when "
             },
             {
               "t": "code",
@@ -7008,7 +7206,93 @@
           [
             {
               "t": "text",
-              "v": "A table with the following columns:"
+              "v": "A list of class "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "ds_radf"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " with one table for each series that has at least one episode. With a panel "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "cv"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " from "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "link",
+                  "topic": "radf_sb_cv",
+                  "external": false,
+                  "href": null,
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "radf_sb_cv"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " there is a single table named "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "\"panel\""
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", which has no "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Peak"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " or "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Signal"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " column. Each row of a table is one episode:"
             }
           ],
           [
@@ -7021,7 +7305,20 @@
                   "body": [
                     {
                       "t": "text",
-                      "v": " Start:\n"
+                      "v": " Start: the first date at which the statistic exceeds its critical value\n(for "
+                    },
+                    {
+                      "t": "code",
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "\"svadf\""
+                        }
+                      ]
+                    },
+                    {
+                      "t": "text",
+                      "v": ", the origination threshold).\n"
                     }
                   ]
                 },
@@ -7030,7 +7327,7 @@
                   "body": [
                     {
                       "t": "text",
-                      "v": " Peak:\n"
+                      "v": " Peak: the date at which the statistic reaches its highest value within\nthe episode.\n"
                     }
                   ]
                 },
@@ -7039,7 +7336,20 @@
                   "body": [
                     {
                       "t": "text",
-                      "v": " End:\n"
+                      "v": " End: the first date at which the statistic is back below its critical\nvalue (for "
+                    },
+                    {
+                      "t": "code",
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "\"svadf\""
+                        }
+                      ]
+                    },
+                    {
+                      "t": "text",
+                      "v": ", the collapse date). For an episode that is still\nrunning at the end of the sample, it is the last date of the sample.\n"
                     }
                   ]
                 },
@@ -7048,7 +7358,33 @@
                   "body": [
                     {
                       "t": "text",
-                      "v": " Duration:\n"
+                      "v": " Duration: the number of periods in the episode, from "
+                    },
+                    {
+                      "t": "code",
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Start"
+                        }
+                      ]
+                    },
+                    {
+                      "t": "text",
+                      "v": " up to\nthe period before "
+                    },
+                    {
+                      "t": "code",
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "End"
+                        }
+                      ]
+                    },
+                    {
+                      "t": "text",
+                      "v": ". An ongoing episode counts its last date too.\n"
                     }
                   ]
                 },
@@ -7057,7 +7393,72 @@
                   "body": [
                     {
                       "t": "text",
-                      "v": " Signal:\n"
+                      "v": " Signal: the direction of the explosive move. It is "
+                    },
+                    {
+                      "t": "code",
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "\"positive\""
+                        }
+                      ]
+                    },
+                    {
+                      "t": "text",
+                      "v": "\nwhen the series is higher at "
+                    },
+                    {
+                      "t": "code",
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Peak"
+                        }
+                      ]
+                    },
+                    {
+                      "t": "text",
+                      "v": " than in the period just before\n"
+                    },
+                    {
+                      "t": "code",
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Start"
+                        }
+                      ]
+                    },
+                    {
+                      "t": "text",
+                      "v": ", which is an explosive rise, and "
+                    },
+                    {
+                      "t": "code",
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "\"negative\""
+                        }
+                      ]
+                    },
+                    {
+                      "t": "text",
+                      "v": " when it is\nlower, which is an explosive fall. The test statistic is the same for a series\nand its negative, so only "
+                    },
+                    {
+                      "t": "code",
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "Signal"
+                        }
+                      ]
+                    },
+                    {
+                      "t": "text",
+                      "v": " tells the two apart.\n"
                     }
                   ]
                 },
@@ -7066,7 +7467,20 @@
                   "body": [
                     {
                       "t": "text",
-                      "v": " Ongoing:\n"
+                      "v": " Ongoing: "
+                    },
+                    {
+                      "t": "code",
+                      "c": [
+                        {
+                          "t": "text",
+                          "v": "TRUE"
+                        }
+                      ]
+                    },
+                    {
+                      "t": "text",
+                      "v": " when the episode is still running at the end of the\nsample.\n"
                     }
                   ]
                 }
@@ -7076,7 +7490,46 @@
           [
             {
               "t": "text",
-              "v": "A list with the estimated origination and termination dates of the episodes of explosive behavior and their duration."
+              "v": "With "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "nonrejected = TRUE"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " each table also has a "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "Nonrejected"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " column, which is "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "TRUE"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " for a series that does not reject the null hypothesis."
             }
           ]
         ]
@@ -7167,7 +7620,46 @@
               },
               {
                 "t": "text",
-                "v": " do."
+                "v": " do. The paper dates an origination only when the statistic stays above the origination threshold for at least two consecutive periods. The default "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "min_duration = 0"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " does not impose this rule, and "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "min_duration = 2"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " does. The same value also applies to the collapse, so "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "min_duration = 2"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " asks for two periods below the collapse threshold where the paper asks for one."
               }
             ]
           ]
@@ -16244,6 +16736,21 @@
             "t": "text",
             "v": " depends on the frequency of the data and the minimal duration condition."
           }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "The two rules describe one threshold. Rule 1 counts observations and rule 2 gives the share of the sample that PSY (2015) write as "
+          },
+          {
+            "t": "eqn",
+            "tex": "\\hat{r}_e + \\delta \\log(T)/T",
+            "display": false
+          },
+          {
+            "t": "text",
+            "v": ". Rule 2 is not rounded, because a rounded share is 0 for every sample size."
+          }
         ]
       ],
       "arguments": [
@@ -16303,7 +16810,46 @@
             },
             {
               "t": "text",
-              "v": ": a single integer, the minimum episode duration in observations."
+              "v": ": with "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "rule = 1"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", a single integer, the minimum episode duration in observations (the value to pass to "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "min_duration"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": "). With "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "rule = 2"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": ", the same minimum as a fraction of the sample."
             }
           ]
         ]
