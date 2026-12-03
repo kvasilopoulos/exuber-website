@@ -66,6 +66,12 @@ the Cloudflare build (Workers Builds only checks out this repo, `website/`):
   examples and seealso, so `/reference/<topic>` renders on this site and does
   not link out to pkgdown.
 
+The sync drops anything in `docs/*.md` marked `<!-- site:omit -->`: a block
+between `<!-- site:omit -->` and `<!-- /site:omit -->` lines, or a single line
+(a table row) ending with the marker. Use it for methods that were evaluated
+and not implemented, out-of-scope papers and backlog lists, which stay in
+`docs/` and do not belong on the site (convention in `docs/README.md`).
+
 Edit the source, which is `docs/*.md` or the roxygen comments in
 `exuber/R/*.R`. Never edit `src/content/replication/*.md` or
 `src/data/reference.json` directly. After a source change, re-run

@@ -132,6 +132,32 @@ def normalise_headings(txt: str) -> str:
     return txt.replace("#tier-7--quantile-based-detection", "#alternative-paradigms")
 
 
+# docs/ keeps the full research record, including methods we evaluated and did
+# not implement, out-of-scope papers and backlog lists. Those stay out of the
+# site. A block between `<!-- site:omit -->` and `<!-- /site:omit -->` lines is
+# dropped, and so is any other line carrying `<!-- site:omit -->` (a table row
+# ends with it, since a comment line inside a table would break the table).
+OMIT_OPEN = "<!-- site:omit -->"
+OMIT_CLOSE = "<!-- /site:omit -->"
+
+
+def drop_omitted(lines: list[str], src: Path) -> list[str]:
+    out: list[str] = []
+    in_block = False
+    for line in lines:
+        s = line.strip()
+        if s == OMIT_OPEN:
+            assert not in_block, f"{src.name}: nested {OMIT_OPEN}"
+            in_block = True
+        elif s == OMIT_CLOSE:
+            assert in_block, f"{src.name}: {OMIT_CLOSE} without an opening marker"
+            in_block = False
+        elif not in_block and OMIT_OPEN not in line:
+            out.append(line)
+    assert not in_block, f"{src.name}: unclosed {OMIT_OPEN}"
+    return out
+
+
 def yaml_str(x: str) -> str:
     return '"' + x.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
@@ -146,7 +172,7 @@ def sync_markdown() -> None:
     for order, (slug, blurb) in enumerate(PAGES, start=1):
         src = ENH / f"{slug}.md"
         assert src.exists(), src
-        lines = src.read_text(encoding="utf-8").splitlines()
+        lines = drop_omitted(src.read_text(encoding="utf-8").splitlines(), src)
 
         title = slug
         for idx, line in enumerate(lines):
