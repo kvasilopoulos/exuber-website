@@ -133,6 +133,11 @@ body {
   font-size: 1rem;
 }
 
+/* a page that opens on a heading (knitted vignettes do) starts flush with the tabs */
+.prose > :first-child {
+  margin-top: 0;
+}
+
 .prose h2 + *,
 .prose h3 + *,
 .prose h4 + * {
