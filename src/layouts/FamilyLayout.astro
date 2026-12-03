@@ -23,6 +23,7 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 
 const tabs: { id: Tab; label: string; href: string }[] = [
   { id: "guide", label: "Guide", href: `/${f.slug}` },
+  ...(f.methodology ? [{ id: "methodology" as Tab, label: "Methodology", href: f.methodology }] : []),
   { id: "functions", label: "Functions", href: `/${f.slug}/functions` },
   { id: "replication", label: "Replication", href: `/${f.slug}/replication` },
 ];
@@ -35,7 +36,7 @@ const at = tab === "guide" ? f.guide.findIndex((g) => g.href === path) : -1;
 const prev = at > 0 ? f.guide[at - 1] : undefined;
 const next = at >= 0 ? f.guide[at + 1] : undefined;
 
-const title = tab === "guide" ? (pageTitle ?? f.label) : `${f.label}: ${tabs.find((t) => t.id === tab)!.label}`;
+const title = tab === "guide" || tab === "methodology" ? (pageTitle ?? f.label) : `${f.label}: ${tabs.find((t) => t.id === tab)!.label}`;
 ---
 
 <Base title={`${title} | exuber`} description={description ?? f.blurb}>
@@ -90,7 +91,7 @@ const title = tab === "guide" ? (pageTitle ?? f.label) : `${f.label}: ${tabs.fin
 
       <aside aria-label={`In ${f.label}`} class="space-y-9 text-[15px] lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
         {
-          f.guide.length > 1 && (
+          f.guide.length > 1 && tab === "guide" && (
             <div>
               <p class="mb-2 font-medium text-ink">Guide pages</p>
               <ul>

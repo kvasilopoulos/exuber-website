@@ -5,7 +5,7 @@
 // the header, the home page and the family routes all read it.
 import reference from "./data/reference.json";
 
-export type Tab = "guide" | "functions" | "replication";
+export type Tab = "guide" | "methodology" | "functions" | "replication";
 
 export interface Family {
   slug: string;
@@ -14,6 +14,10 @@ export interface Family {
   blurb: string;
   /** Guide pages in reading order. The first one is the family's landing page. */
   guide: { href: string; label: string; id?: string }[];
+  /** Page of a Methodology tab, for a family whose theory needs more than the guide. */
+  methodology?: string;
+  /** Id of the note in src/content/methodology, when the tab is generated rather than hand-written. */
+  methodologyNote?: string;
   /** Id of the note in src/content/replication. */
   replication: string;
   /** pkgdown groups, or one subtitle of a group, whose functions belong here. */
@@ -28,10 +32,10 @@ export const families: Family[] = [
     blurb: "Test a series for explosive behaviour with ADF, SADF, GSADF and BSADF, and simulate the critical values for your sample.",
     guide: [
       { href: "/detect", label: "Getting started" },
-      { href: "/detect/methodology", label: "Methodology" },
       { href: "/detect/critical-values", label: "Settings and critical values" },
       { href: "/detect/pipeline", label: "Results, tidying and plotting", id: "pipeline" },
     ],
+    methodology: "/detect/methodology",
     replication: "speed",
     groups: [
       { title: "Recursive Augmented Dickey-Fuller" },
@@ -58,6 +62,8 @@ export const families: Family[] = [
     question: "Is it a bubble, or only volatility?",
     blurb: "What to do when the variance of your series changes over time and the standard critical values over-reject.",
     guide: [{ href: "/volatility", label: "Volatility-robustness tests", id: "volatility-robustness" }],
+    methodology: "/volatility/methodology",
+    methodologyNote: "volatility-robustness",
     replication: "volatility-robustness",
     groups: [
       { title: "Heteroskedasticity-robust (time-transformed)" },

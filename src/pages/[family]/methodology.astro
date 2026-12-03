@@ -1,0 +1,22 @@
+---
+import { getEntry, render } from "astro:content";
+import FamilyLayout from "../../layouts/FamilyLayout.astro";
+import { families } from "../../families";
+
+export function getStaticPaths() {
+  return families
+    .filter((f) => f.methodologyNote)
+    .map((f) => ({ params: { family: f.slug }, props: { slug: f.slug, note: f.methodologyNote! } }));
+}
+
+const { slug, note } = Astro.props;
+const page = await getEntry("methodology", note);
+if (!page) throw new Error(`no methodology note "${note}"`);
+const { Content, headings } = await render(page);
+---
+
+<FamilyLayout family={slug} tab="methodology" pageTitle={page.data.title} description={page.data.blurb} headings={headings}>
+  <article class="prose">
+    <Content />
+  </article>
+</FamilyLayout>

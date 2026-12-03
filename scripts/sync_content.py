@@ -55,6 +55,15 @@ PAGES = [
 ]
 PUBLISHED = {slug for slug, _ in PAGES}
 
+# User-facing rewrites live in docs/site/. A family with a file there is
+# published from it, and the full research record in docs/<slug>.md stays in
+# docs/. docs/site/replication/<slug>.md replaces the family's replication
+# note. docs/site/methodology/<slug>.md becomes the family's Methodology tab.
+SITE = ENH / "site"
+METHODOLOGY = {
+    "volatility-robustness": "How each volatility-robust test removes, bypasses or models changing variance, with the formulas and what to know before using it.",
+}
+
 # ============================================================================
 # 1. markdown link rewriting (docs/*.md -> site content)
 # ============================================================================
@@ -76,6 +85,8 @@ def rewrite_one(m: re.Match) -> str:
     path = re.sub(r"#.*$", "", bare)
 
     if path == "":
+        return lnk
+    if path.startswith("/"):
         return lnk
     if path.startswith("papers/"):
         return text
@@ -125,11 +136,22 @@ _HEADING_LINK_RE = re.compile(
 )
 
 
+MOVED_ANCHORS = {
+    "/replication/volatility-robustness#sbz-wls--kernel-volatility": "/replication/volatility-robustness#wls-test-and-union",
+    "/replication/volatility-robustness#level-shift-robustness-hltz-2025": "/replication/volatility-robustness#sign-based-test",
+}
+
+
 def normalise_headings(txt: str) -> str:
     txt = _HEADING_LINK_RE.sub(r"\1", txt)
     # Stale in the source: alternative-paradigms.md still points at the
     # anchor references.md used before it was reorganised out of tier order.
-    return txt.replace("#tier-7--quantile-based-detection", "#alternative-paradigms")
+    txt = txt.replace("#tier-7--quantile-based-detection", "#alternative-paradigms")
+    # The Volatility replication tab is rewritten for users, so sections of the
+    # research record that other notes link to have new anchors there.
+    for old, new in MOVED_ANCHORS.items():
+        txt = txt.replace(old, new)
+    return txt
 
 
 # docs/ keeps the full research record, including methods we evaluated and did
@@ -158,6 +180,26 @@ def drop_omitted(lines: list[str], src: Path) -> list[str]:
     return out
 
 
+def drop_access_column(txt: str) -> str:
+    """Drop any table column headed "Access". It records where docs/ got its
+    local PDF copy, and the site ships no PDFs."""
+    out: list[str] = []
+    col = None
+    for line in txt.split("\n"):
+        if not line.startswith("|"):
+            col = None
+        else:
+            cells = line.split("|")
+            if col is None:
+                names = [c.strip() for c in cells]
+                col = names.index("Access") if "Access" in names else -1
+            if col >= 0:
+                del cells[col]
+            line = "|".join(cells)
+        out.append(line)
+    return "\n".join(out)
+
+
 def yaml_str(x: str) -> str:
     return '"' + x.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
@@ -170,7 +212,9 @@ def sync_markdown() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     for order, (slug, blurb) in enumerate(PAGES, start=1):
-        src = ENH / f"{slug}.md"
+        src = SITE / "replication" / f"{slug}.md"
+        if not src.exists():
+            src = ENH / f"{slug}.md"
         assert src.exists(), src
         lines = drop_omitted(src.read_text(encoding="utf-8").splitlines(), src)
 
@@ -181,7 +225,7 @@ def sync_markdown() -> None:
                 del lines[idx]
                 break
 
-        body = normalise_headings(strip_local_paths(rewrite_links("\n".join(lines))))
+        body = drop_access_column(normalise_headings(strip_local_paths(rewrite_links("\n".join(lines)))))
 
         frontmatter = "\n".join([
             "---",
@@ -194,6 +238,25 @@ def sync_markdown() -> None:
         (out_dir / f"{slug}.md").write_text(frontmatter + body.lstrip("\n") + "\n", encoding="utf-8")
 
     print(f"md      : {len(PAGES)} pages -> src/content/replication/")
+
+    meth_dir = WEB / "src" / "content" / "methodology"
+    meth_dir.mkdir(parents=True, exist_ok=True)
+    for f in meth_dir.glob("*.md"):
+        f.unlink()
+    for order, (slug, blurb) in enumerate(METHODOLOGY.items(), start=1):
+        src = SITE / "methodology" / f"{slug}.md"
+        assert src.exists(), src
+        lines = drop_omitted(src.read_text(encoding="utf-8").splitlines(), src)
+        title = slug
+        for idx, line in enumerate(lines):
+            if line.startswith("# "):
+                title = line[2:].strip()
+                del lines[idx]
+                break
+        body = rewrite_links("\n".join(lines))
+        fm = f"---\ntitle: {yaml_str(title)}\nblurb: {yaml_str(blurb)}\norder: {order}\n---\n"
+        (meth_dir / f"{slug}.md").write_text(fm + body.lstrip("\n") + "\n", encoding="utf-8")
+    print(f"md      : {len(METHODOLOGY)} methodology pages -> src/content/methodology/")
 
 
 # Figures shown on the speed page: (source, file name on the site).
@@ -271,7 +334,8 @@ def sync_replication_table() -> None:
         if m and m.group(2) == "(":
             # "(note): rest" -> "note: rest"; "(note)" -> "note"
             detail = re.sub(r"^([^()]*)\):\s*", r"\1: ", detail).removesuffix(")")
-        kind = "caveat" if "caveat" in head else "clean"
+        assert head in ("clean", "caveat"), f"docs/README.md result must start 'clean' or 'caveat:', got {v[:40]!r}"
+        kind = head
         rows.append({
             "item": plain(item),
             "family": family,

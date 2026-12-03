@@ -22,7 +22,8 @@ Panel, Alternatives and Simulate. Each family is one page with three tabs at
 `src/families.ts` is the only place that says which guide page, replication
 note and pkgdown groups belong to a family. The header, the home page and
 the routes under `src/pages/[family]/` all read it. Detect has hand-written
-guide pages under `src/pages/detect/`; the other families render one knitted
+guide pages under `src/pages/detect/`, and its theory page sits in a fourth tab,
+Methodology (`methodology` in `src/families.ts`); the other families render one knitted
 vignette each. `/reference` and `/replication` (the overview and the
 bibliography) keep their own docs layout.
 

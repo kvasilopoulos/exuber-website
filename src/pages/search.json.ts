@@ -59,10 +59,17 @@ export async function GET() {
     for (const g of f.guide)
       if (!g.id) index.push({ t: g.label, d: "", x: "", e: "", s: f.label, u: g.href });
 
+  for (const f of families) if (f.methodology && !f.methodologyNote) index.push({ t: "Methodology", d: "", x: "", e: "", s: f.label, u: f.methodology });
+
   for (const page of await getCollection("guide")) {
     const fam = families.find((f) => f.guide.some((g) => g.id === page.id));
     const href = fam?.guide.find((g) => g.id === page.id)?.href ?? `/guide/${page.id}`;
     index.push(...(await markdownEntries(page, href, fam ? `${fam.label} guide` : "Guide")));
+  }
+
+  for (const page of await getCollection("methodology")) {
+    const fam = families.find((f) => f.methodologyNote === page.id);
+    index.push(...(await markdownEntries(page, fam!.methodology!, `${fam!.label} methodology`)));
   }
 
   for (const page of await getCollection("replication")) {
