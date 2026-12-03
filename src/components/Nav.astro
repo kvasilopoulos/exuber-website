@@ -2,7 +2,11 @@
 import { menus, primary, utility, repo, isActive } from "../nav";
 import Search from "./Search.astro";
 
-const path = Astro.url.pathname;
+interface Props {
+  /** Path to mark active; the 404 page passes "" so that no item is, whatever URL it is served at. */
+  path?: string;
+}
+const path = Astro.props.path ?? Astro.url.pathname;
 const inMenu = (m: (typeof menus)[number]) => m.groups.some((g) => g.families.some((f) => isActive(path, `/${f.slug}`)));
 const current = menus.flatMap((m) => m.groups.flatMap((g) => g.families)).find((f) => isActive(path, `/${f.slug}`));
 const link = "flex items-center text-muted transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-explosive)]";
