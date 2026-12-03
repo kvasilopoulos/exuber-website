@@ -7,11 +7,11 @@
 @import "@fontsource/jetbrains-mono/500.css";
 
 @theme {
-  /* Warm paper ground, near-black ink, one vermilion signal. The signal marks
-     what the test is about (explosive spans, the active item); the slate
-     threshold colour is the critical value. Both carry meaning, so the rest of
-     the palette stays neutral. */
-  --color-void: #f7f6f2;
+  /* White ground, warm panels, near-black ink, one vermilion signal. The
+     signal marks what the test is about (explosive spans, the active item);
+     the slate threshold colour is the critical value. Both carry meaning, so
+     the rest of the palette stays neutral. */
+  --color-void: #ffffff;
   --color-panel: #efede7;
   --color-panel-hi: #e8e5dd;
   --color-border: #d9d6cd;
