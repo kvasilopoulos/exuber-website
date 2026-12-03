@@ -14,7 +14,7 @@ The GSADF test of Phillips, Wu & Yu (2011) and Phillips, Shi & Yu (2015) assumes
 | [Skewness-corrected wild bootstrap](#hafner-skewness-corrected-wild-bootstrap) | Hafner (2020) | done |
 | [Sign-based sGSADF](#sign-based-sgsadf) | Harvey, Leybourne & Zu (2020); level shifts: Harvey, Leybourne, Tatlow & Zu (2025) | done |
 | [Stochastic explosive-coefficient test](#stochastic-explosive-coefficient-test) | Kurozumi & Nishi (2025) | done (`ssu_test()`, `cusum_test()`) |
-| [SV-ADF](#sv-adf) | Sarkar & Wells (2026, preprint) | done (`datestamp(option = "svadf")`; preprint, not peer-reviewed) |
+| [SV-ADF](#sv-adf) | Sarkar & Wells (2026) | done (`datestamp(option = "svadf")`, experimental because the companion theory paper is not peer reviewed) |
 
 All papers are listed in [references.md](/replication/references#volatility-robustness).
 
@@ -414,11 +414,11 @@ Replication script: [replication/volatility-robustness/radf_ssu_validation.R](#s
 
 ## SV-ADF
 
-Status: done, as `datestamp(option = "svadf")`. The source is a preprint and has not been peer-reviewed, which is a lower bar than for the other sources in this project.
+Status: done, as `datestamp(option = "svadf")`. The paper is published, but its asymptotic theory is in a companion paper that is still an arXiv preprint and has not been peer reviewed. That is a lower bar than for the other sources in this project, so the option stays experimental.
 
 ### Source
 
-Sarkar, A. & Wells, M. T. (2026). Is There an AI Bubble? Robust Date-Stamping for Periods of Exuberance. arXiv:2604.12062. The theory is in the same authors' Double Local-to-Unity: Inference under Nearly Nonstationary Volatility, arXiv:2512.06823.
+Sarkar, A. & Wells, M. T. (2026). Is There an AI Bubble? Robust Date-Stamping for Periods of Exuberance. *Frontiers of Mathematical Finance* 10, 1–42. https://doi.org/10.3934/fmf.2026005 (preprint arXiv:2604.12062). The theory is in the same authors' Double Local-to-Unity: Inference under Nearly Nonstationary Volatility, arXiv:2512.06823.
 
 ### Idea
 

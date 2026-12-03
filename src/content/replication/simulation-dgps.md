@@ -5,7 +5,7 @@ order: 6
 ---
 This file differs from the other family files, because it catalogues data-generating processes (DGPs) for simulating bubble series and not tests or statistics. The DGPs come from the Monte Carlo sections of the papers in this project, plus a few papers added for this purpose. The question the file answers is what the `sim.R` of exuber (`sim_psy1`, `sim_psy2`, `sim_ps1`, `sim_ps2`, `sim_blan`, `sim_evans`, `sim_div`) does not cover.
 
-The seven existing `sim_*` functions share one property: fixed (homoskedastic), i.i.d. Gaussian innovations. They differ in the mean equation (PSY-style regime-switching AR(1) against Blanchard and Evans rational bubbles) and in the number and shape of bubbles and collapses. None has time-varying volatility, GARCH, non-Gaussian innovations, stochastic switch timing or a multi-series or factor structure. A DGP is catalogued below only if it differs on one of those axes through a different mechanism, and not through a reparameterisation of an equation that already exists (see the exclusions at the end).
+The seven existing `sim_*` functions share one property: fixed (homoskedastic), i.i.d. Gaussian innovations. They differ in the mean equation (PSY-style regime-switching AR(1) against Blanchard and Evans rational bubbles) and in the number and shape of bubbles and collapses. None has time-varying volatility, GARCH, non-Gaussian innovations, stochastic switch timing or a multi-series or factor structure. A DGP is catalogued below only if it differs on one of those axes through a different mechanism, and not through a reparameterisation of an equation that already exists.
 
 All 15 catalogued DGPs are implemented in `exuber/R/sim.R` and tested in `exuber/tests/testthat/test-sim-dgp.R` (39 assertions). The tests use formula-exact checks against independent brute-force reimplementations where feasible, checks of published properties (for example the price floor of `sim_tree()` and the empirical transition rate of `sim_msbubble()`), and moment and reproducibility checks otherwise.
 
@@ -43,7 +43,7 @@ Each replication simulates it from NIID(0,1) Brownian increments, independent of
 
 ### 2. AR(1) lognormal stochastic volatility
 
-Sarkar & Wells (2025, Section 2) reused in Sarkar & Wells (2026, eq. 7):
+Sarkar & Wells (2025, Section 2) reused in Sarkar & Wells (2026, eq. 6):
 
 $$
 y_t = \rho_n\, y_{t-1} + u_t, \qquad u_t = \sigma_t\, \varepsilon_t, \qquad \log \sigma_t^2 = \phi_n \log \sigma_{t-1}^2 + \eta_t .
@@ -180,20 +180,3 @@ The paper embeds a hump-shaped (triangular, Gaussian, Beta or Gamma) determinist
 
 It is `sim_falsebubble(t1, t2, kappa, shape, amplitude, mu, r)`. `shape = "triangular"` reproduces the worked example of eq. 4 exactly, and `shape = "gaussian"` is one alternative from the paper's list of hump-shaped specifications. Beta and Gamma are not included, since the paper's robustness claim is that they make no qualitative difference. The shock is deterministic, so its price contribution is an exact forward-looking discounted sum, $T_t = \sum_{s > t} \beta^{s-t} \tau_s$. The function is a single-shock reproduction of the mechanism and leaves out the DOLS and multi-functional-form robustness machinery. `test-sim-dgp.R` verifies that `amplitude = 0` reduces to the fundamental-price formula of `sim_div()` bit for bit, and that the technology term is exactly zero outside $[t_1, t_2]$.
 
-### Adjacent: not a price-level DGP
-
-Richter, S., Wang, W. & Wu, W. B. (2023). A supreme test for periodic explosive GARCH. *Econometrics* (MDPI); arXiv:1812.03475. Open The paper studies a piecewise or periodic explosive GARCH(1,1) in which the explosiveness lives in the volatility recursion ($\alpha$ and $\beta$ are temporarily driven toward or through the IGARCH boundary $\alpha_\Sigma + \beta_\Sigma \ge 1$) and not in the price level. It is a volatility-bubble reference and is not counted above, because it addresses a different detection problem from `radf()` and `sim.R`.
-
-## Excluded as reparameterisations
-
-- The six Monte Carlo DGPs A–F of Harvey, Leybourne & Whitehouse (2020), with two- and three-bubble sequences. They belong to the same regime-dummy AR(1) family as HLS/PSY, and only the regime count and the parameters differ from `sim_psy2`.
-- The confidence-sets paper of Kurozumi & Skrobotov (2025). It has the linear AR(1) with switching coefficient of the other Kurozumi and Skrobotov papers, with a named recovery regime added.
-- The noncausal green-bubble paper of Giancaterini, Hecq, Jasiak & Manafi Neyazi (2025), arXiv:2505.14911, which uses the same mixed causal-noncausal mechanism as item 7.
-
-## Considered but not used
-
-- Breitung & Kruse (2013), When bubbles burst: econometric tests based on structural breaks, *Statistical Papers*, 54(4). Not freely available.
-- Testing for explosive bubbles in the presence of non-Gaussian conditions, *Economics Letters*, 233 (2023). Not freely available.
-- Montanino & De Luca, The Bubble Crash GARCH model, SSRN 5604452. No retrievable PDF.
-- Horváth, Trapani & Wang (2024), Sequential Monitoring for Explosive Volatility Regimes, arXiv:2404.17885. Likely overlaps with the RCA-monitoring paper of Horváth & Trapani (2026) by the same authors.
-- Lin, Ren & Sornette (2009), the LPPLS finite-time-singularity model, arXiv:0905.0128. It is a curve-fitting paradigm and not a Monte Carlo DGP for stress-testing right-tailed unit-root tests.

@@ -7558,7 +7558,19 @@
         [
           {
             "t": "text",
-            "v": "Sarkar, A., & Wells, M. T. (2026). Is there an AI bubble? Robust date-stamping for periods of exuberance. arXiv:2604.12062."
+            "v": "Sarkar, A., & Wells, M. T. (2026). Is there an AI bubble? Robust date-stamping for periods of exuberance. Frontiers of Mathematical Finance, 10, 1-42. "
+          },
+          {
+            "t": "link",
+            "topic": null,
+            "external": true,
+            "href": "https://doi.org/10.3934/fmf.2026005",
+            "c": [
+              {
+                "t": "text",
+                "v": "10.3934/fmf.2026005"
+              }
+            ]
           }
         ]
       ],
@@ -7594,7 +7606,7 @@
               },
               {
                 "t": "text",
-                "v": " Sarkar & Wells (2026) is a preprint that has not been peer reviewed, which is a weaker standard of evidence than for every other source this package implements. The function emits the same note as a message when you call it with this option. It detects at most one origination and collapse pair per series, as the procedure of the paper does, and it does not find every recurring episode as "
+                "v": " Sarkar & Wells (2026) is published, but the asymptotic theory it relies on is in a companion paper (arXiv:2512.06823) that has not been peer reviewed, which is a weaker standard of evidence than for every other source this package implements. The function emits the same note as a message the first time you call it with this option in an R session. It detects at most one origination and collapse pair per series, as the procedure of the paper does, and it does not find every recurring episode as "
               },
               {
                 "t": "code",
@@ -10707,11 +10719,11 @@
                     "t": "link",
                     "topic": null,
                     "external": true,
-                    "href": "https://kvasilopoulos.github.io/exuber/",
+                    "href": "https://exuber.kvasilopoulos.com",
                     "c": [
                       {
                         "t": "text",
-                        "v": "https://kvasilopoulos.github.io/exuber/"
+                        "v": "https://exuber.kvasilopoulos.com"
                       }
                     ]
                   },
@@ -16463,7 +16475,7 @@
               },
               {
                 "t": "text",
-                "v": " away from 0.5 and the asymptotic boundary, the function emits a short pointer as a message (see "
+                "v": " away from 0.5 and the asymptotic boundary, the function emits a short pointer as a message, once per R session (see "
               },
               {
                 "t": "code",
@@ -16484,7 +16496,7 @@
               },
               {
                 "t": "text",
-                "v": ") and stores it as "
+                "v": "), and stores it as "
               },
               {
                 "t": "code",
@@ -20494,7 +20506,7 @@
         "radf_recovery"
       ],
       "title": "Reverse-Regression Dating of Crisis Origination and Market Recovery",
-      "usage": "radf_recovery(\n  data,\n  minw = NULL,\n  lag = 0,\n  nrep = 1000L,\n  sig_lvl = 95,\n  seed = NULL\n)",
+      "usage": "radf_recovery(\n  data,\n  minw = NULL,\n  lag = 0,\n  nrep = 1000L,\n  sig_lvl = 95,\n  seed = NULL,\n  min_duration = 0L\n)",
       "description": [
         [
           {
@@ -20655,6 +20667,155 @@
           {
             "t": "text",
             "v": ", which means that the crisis origination predates the observed sample."
+          }
+        ],
+        [
+          {
+            "t": "text",
+            "v": "A series is dated only when the GSADF statistic of the reversed series exceeds its critical value from "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_recovery_cv",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_recovery_cv"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": ". The date-by-date boundary is a pointwise critical value, so a random walk crosses it somewhere in the sample far more often than the nominal level (about 29\\% of the time at n = 100 and the 95\\% level, the same rate as the forward boundary of "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "radf_mc_cv",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "radf_mc_cv"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": "). Requiring the sample-wide test to reject first brings the false-detection rate back to the nominal level, in the same way as "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "datestamp",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "datestamp"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " gives no episodes to a series that does not reject."
+          }
+        ],
+        [
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "min_duration"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " is the minimum duration "
+          },
+          {
+            "t": "eqn",
+            "tex": "L_T",
+            "display": false
+          },
+          {
+            "t": "text",
+            "v": " that Phillips & Shi (2014, eq. 5-6) take from Phillips, Shi & Yu: a run of exceedances shorter than "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "min_duration"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " periods is treated as noise and skipped, and the dates come from the first run that lasts long enough. The default "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "text",
+                "v": "0"
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " applies the crossing rule of eq. 8-9 literally. "
+          },
+          {
+            "t": "code",
+            "c": [
+              {
+                "t": "link",
+                "topic": "psy_minw",
+                "external": false,
+                "href": null,
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "psy_ds"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "text",
+            "v": " gives the usual choice, "
+          },
+          {
+            "t": "eqn",
+            "tex": "\\log(T)",
+            "display": false
+          },
+          {
+            "t": "text",
+            "v": " rounded."
           }
         ]
       ],
@@ -20924,6 +21085,28 @@
               "v": "Optional seed for the Monte Carlo draws."
             }
           ]
+        },
+        {
+          "name": "min_duration",
+          "desc": [
+            {
+              "t": "text",
+              "v": "Minimum number of consecutive periods above the boundary for\na run to count as an episode. The default "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "0"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " keeps every run. See Details."
+            }
+          ]
         }
       ],
       "value": {
@@ -20997,7 +21180,7 @@
             },
             {
               "t": "text",
-              "v": " (logical, whether an up-crossing was found at all) and "
+              "v": " (logical, whether the series was dated at all) and "
             },
             {
               "t": "code",
@@ -21029,7 +21212,7 @@
         ]
       },
       "format": null,
-      "examples": "# The expansion, bubble, collapse and recovery process of sim_ps1()\ny <- sim_ps1(n = 100, seed = 1)\nres <- radf_recovery(y, minw = 15, nrep = 200, seed = 1)\nprint(res)\n\n# Plot the series with the estimated collapse (f_c) and recovery (f_r) points\nautoplot(res)",
+      "examples": "# The expansion, bubble, collapse and recovery process of sim_ps1()\ny <- sim_ps1(n = 100, seed = 1)\nres <- radf_recovery(y, minw = 15, nrep = 200, seed = 1, min_duration = psy_ds(y))\nprint(res)\n\n# Plot the series with the estimated collapse (f_c) and recovery (f_r) points\nautoplot(res)",
       "references": [
         [
           {
@@ -21193,13 +21376,13 @@
                 "c": [
                   {
                     "t": "text",
-                    "v": "Validation status (2026-08-10)."
+                    "v": "Validation status (2026-12-03)."
                   }
                 ]
               },
               {
                 "t": "text",
-                "v": " "
+                "v": " On synthetic collapse-then-recovery data (n = 100, 40 series) the recovery date "
               },
               {
                 "t": "code",
@@ -21212,7 +21395,20 @@
               },
               {
                 "t": "text",
-                "v": " (the recovery date) validates well against synthetic collapse-then-recovery data. Its bias is in the same range as in the Monte Carlo study of the paper, a few observations early. "
+                "v": " has a bias of a few observations, in line with the Monte Carlo study of the paper. With "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "min_duration = 0"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " the crisis origination date "
               },
               {
                 "t": "code",
@@ -21225,7 +21421,20 @@
               },
               {
                 "t": "text",
-                "v": " (the crisis origination date) shows a materially larger residual bias in Monte Carlo checks. The empirical false-detection rate under a pure random-walk null (n = 100, minw = 20, 95\\% level) is around 29\\%, which is higher than the comparable numbers for the forward tests elsewhere in this package. We found and fixed one artifact of the synthetic process during validation, where a level jump at a regime boundary produced a spurious spike. The remaining bias in "
+                "v": " is biased late, by 14 observations on average. A short run of exceedances caused by noise in the recovery segment counts as the first up-crossing, and the down crossing that ends it then falls inside the recovery period. With "
+              },
+              {
+                "t": "code",
+                "c": [
+                  {
+                    "t": "text",
+                    "v": "min_duration = psy_ds(n)"
+                  }
+                ]
+              },
+              {
+                "t": "text",
+                "v": " the mean bias of "
               },
               {
                 "t": "code",
@@ -21238,46 +21447,33 @@
               },
               {
                 "t": "text",
-                "v": " and the elevated false-detection rate are not fully explained. They may be genuine finite-sample noise from the literal first-down-crossing rule of the paper. The "
+                "v": " is under two observations and its mean absolute error falls from 19 to 8, close to that of "
               },
               {
                 "t": "code",
                 "c": [
                   {
                     "t": "text",
-                    "v": "inf"
+                    "v": "f_r"
                   }
                 ]
               },
               {
                 "t": "text",
-                "v": " in its eq. 9 has no persistence requirement, so a transient dip below the boundary is enough to trigger a premature "
+                "v": ". The function emits a short pointer to this section as a message the first time it is called with "
               },
               {
                 "t": "code",
                 "c": [
                   {
                     "t": "text",
-                    "v": "f_c"
+                    "v": "min_duration = 0"
                   }
                 ]
               },
               {
                 "t": "text",
-                "v": ". We have not ruled out a subtler implementation issue. Treat "
-              },
-              {
-                "t": "code",
-                "c": [
-                  {
-                    "t": "text",
-                    "v": "f_c"
-                  }
-                ]
-              },
-              {
-                "t": "text",
-                "v": " and the overall detection rate as exploratory until they are validated further, and see docs/dating-and-root-inference.md for the full numbers. The function emits the same short pointer as a message when it is called (use "
+                "v": " in an R session (use "
               },
               {
                 "t": "code",
@@ -21311,7 +21507,7 @@
               },
               {
                 "t": "text",
-                "v": " on the returned object."
+                "v": " on the returned object. See docs/dating-and-root-inference.md for the full numbers."
               }
             ]
           ]
@@ -21506,20 +21702,20 @@
             },
             {
               "t": "text",
-              "v": " with a single element, "
+              "v": " with two elements. "
             },
             {
               "t": "code",
               "c": [
                 {
                   "t": "text",
-                  "v": "bsadf_cv"
+                  "v": "gsadf_cv"
                 }
               ]
             },
             {
               "t": "text",
-              "v": ". It is a matrix of critical values (columns "
+              "v": " is a named vector of critical values ("
             },
             {
               "t": "code",
@@ -21558,7 +21754,41 @@
             },
             {
               "t": "text",
-              "v": ") with one row for each reverse-time position, aligned in the same way as the "
+              "v": ") for the GSADF statistic of the reversed series, which "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "link",
+                  "topic": "radf_recovery",
+                  "external": false,
+                  "href": null,
+                  "c": [
+                    {
+                      "t": "text",
+                      "v": "radf_recovery"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " uses to decide whether a series is dated at all. "
+            },
+            {
+              "t": "code",
+              "c": [
+                {
+                  "t": "text",
+                  "v": "bsadf_cv"
+                }
+              ]
+            },
+            {
+              "t": "text",
+              "v": " is a matrix of critical values with the same columns and one row for each reverse-time position, aligned in the same way as the "
             },
             {
               "t": "code",

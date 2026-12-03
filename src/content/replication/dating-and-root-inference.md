@@ -10,10 +10,9 @@ Once `radf()` or `datestamp()` has flagged an episode as explosive, two question
 | [SSR/BIC dating, PDC/KS route](#ssrbic-dating-vs-psy-recursive-dating) | Pang, Du & Chong (2021); Kurozumi & Skrobotov (2023) | done |
 | [SSR/BIC dating, HLS/HLW route](#ssrbic-dating-vs-psy-recursive-dating) | Harvey, Leybourne & Sollis (2017); Harvey, Leybourne & Whitehouse (2020) | done (single-bubble HLS and multi-bubble HLW) |
 | [Root inference (Cauchy CI and normal-t CI)](#root-inference) | Phillips & Magdalinos (2007); Guo, Sun & Wang (2019) | done |
-| [Confidence sets for bubble dates](#confidence-sets-for-bubble-dates) | Kurozumi & Skrobotov (2025) | evaluated, not implemented |
 | [Improved retrospective dating](#improved-retrospective-dating) | Kejriwal, Nguyen & Perron (2025) | done (single bubble, and multi-bubble dynamic programme `dating_knp(breaks = )`) |
 | [WLS dating under time-varying volatility](#wls-dating-under-time-varying-volatility) | Kurozumi & Skrobotov (2023) | done |
-| [Reverse-regression recovery dating](#reverse-regression-recovery-dating) | Phillips & Shi (2014/2019) | done, with caveats |
+| [Reverse-regression recovery dating](#reverse-regression-recovery-dating) | Phillips & Shi (2014/2019) | done (with a minimum-duration option for $f_c$) |
 
 All papers are listed in [references.md](/replication/references#dating-and-root-inference).
 
@@ -238,31 +237,6 @@ Also relevant background: Phillips, Magdalinos & Giraitis (2010), *J. Econometri
 
 Replication script: [replication/dating-and-root-inference/rootstamp_validation.R](#script-rootstamp_validation).
 
----
-
-## Confidence sets for bubble dates
-
-Status: evaluated, not implemented.
-
-### Source
-
-Kurozumi, E. & Skrobotov, A. (2025). Confidence Sets for the Emergence, Collapse, and Recovery Dates of a Bubble. arXiv:2511.16172.
-
-### Idea
-
-The paper builds a confidence interval for estimated dates. It is the dating analogue of `rootstamp()`, and not a new detection method. It does not use the limiting distribution of the break-date estimator, which the authors found performs poorly for bubble dates. Instead, it inverts hypothesis tests on the break location: a likelihood-ratio-type test (Eo & Morley 2015) and Elliott–Müller-type tests (2007), used separately and combined. New limiting null and alternative distributions are derived for each and evaluated by Monte Carlo. The emergence, collapse and recovery dates are estimated separately.
-
-### Ingredients
-
-- The "12"-direction tests $\mathrm{LR}^e_{a,12}$ and $\mathrm{EM}^e_{a,12}$ (eq. 15–16) have closed-form critical values, $cv^e_{\mathrm{LR}12, 0.05} = \lambda_1\, \chi^2_{1, 0.05}$ and $cv^e_{\mathrm{EM}12, 0.05} = \sqrt{\lambda_1\, \chi^2_{1,0.05}}$.
-- The "21"-direction tests ($\mathrm{LR}^e_{a,21}$, $\mathrm{EM}^e_{a,21}$, $\mathrm{EM}^e_{b,21}$, eq. 17–19) have no closed form, but the paper publishes a response-surface regression for their critical values, $cv = a_{0,\ell} + a_{-1,\ell}/\lambda_1^* + a_{1,\ell}\lambda_1^* + a_{2,\ell}\lambda_1^{*2} + a_{3,\ell}\lambda_1^{*3}$, with coefficients in its Table 1.
-- The recommended "$\mathrm{LE}^e$" test combines $\mathrm{LR}^e_{b,12}$ with $\mathrm{EM}^e_{a,21}$, because $\mathrm{LR}^e_{a,12}$ alone is over-sized in finite samples. $\mathrm{LR}^e_{b,12}$ (eq. 11) is a minimum over candidate break dates of
-
-  $$\frac{y^2_{T_2} - \hat\rho_a \sum_{t=T_1+1}^{T_2} y^2_{t-1}}{T\, \hat\phi_a^{2(T_2 - T_1)}\, \hat\sigma^2 / 2},$$
-
-  whose numerator follows the prefix-sum pattern of `hls_prefix_sums()`. $\mathrm{EM}^e_{a,21}$ (eq. 18) is an integral over a continuum of candidate break points of an $\mathrm{ADF}(\lambda_2^*, \lambda_1^*)$ functional, which has no counterpart in exuber and is not a discrete search.
-
-The construction needs the estimators $\hat\rho_a$, $\hat\phi_a$ and $\hat\sigma^2$ and the admissible-date set $\Lambda^e_{12}$ from Section 2 of the paper, and then the integral of $\mathrm{EM}^e_{a,21}$, repeated for three dates. The work is of the scale of HLS/HLW.
 
 ---
 
@@ -313,7 +287,7 @@ Status: done, as `dating_pdc(..., type = "wls")`.
 
 ### Source
 
-Kurozumi, E. & Skrobotov, A. (2023). Improving the accuracy of bubble date estimators under time-varying volatility. arXiv:2306.02977.
+Kurozumi, E. & Skrobotov, A. (2023). Improving the accuracy of bubble date estimators under time-varying volatility. arXiv:2306.02977 (v2, October 2026).
 
 ### Idea
 
@@ -352,7 +326,7 @@ Replication scripts: [replication/dating-and-root-inference/radf_pdc_wls_heteros
 
 ## Reverse-regression recovery dating
 
-Status: done, as `radf_recovery()` and `radf_recovery_cv()`, with the caveats listed under Validation. The recovery date $f_r$ behaves well. The crisis-origination date $f_c$ and the false-detection rate under the null are noisier.
+Status: done, as `radf_recovery()` and `radf_recovery_cv()`. Dating requires the reverse GSADF to reject, which keeps the false-detection rate at the nominal level. With the literal crossing rule (`min_duration = 0`, the default) the crisis-origination date $f_c$ is biased late, and `min_duration = psy_ds(n)` removes most of that bias. See Validation.
 
 ### Source
 
@@ -381,11 +355,20 @@ In that application (Section 5, NASDAQ price–dividend ratio, reported in prose
 
 `radf_recovery()` runs the `bsadf` recursion of `radf()` on the reversed series, compares it with a reversal-calibrated boundary and maps the first up-crossing and down-crossing back through $f = n + 1 - g$. `radf_recovery_cv()` produces the boundary by the simulate-then-quantile construction of `radf_mc_cv()`, including its `cummax(badf)` shortcut for the `bsadf` boundary, with one added `rev()` before the recursion. No C++ and no new statistic are needed.
 
-### Validation and caveats
+Two additions sit on top of eq. 8–9 (2026-12-03). First, a series is dated only when the GSADF statistic of the reversed series exceeds its own critical value, which `radf_recovery_cv()` returns as `gsadf_cv`. This is the reverse-time counterpart of `datestamp()` giving no episodes to a series that does not reject. Second, `min_duration` is the minimum duration $L_T$ of the paper's eq. 5–6, taken from PSY: a run of exceedances shorter than $L_T$ periods is skipped, and the dates come from the first run that lasts long enough. The default `min_duration = 0` keeps the literal rule, and `psy_ds(n)` gives PSY's $\log T$. The paper notes that $L_T$ is often unnecessary when the interest is in abrupt crises, so the choice is left to the user. Both additions are in pyexuber too.
 
-- $f_c \le f_r$ holds by construction whenever both dates are identified and uncensored, and held in every replication.
-- The bias of $f_r$ on synthetic collapse-then-recovery data is a few observations, in the same direction and of similar size as the roughly six observations early in Table 5 of the paper.
-- The bias of $f_c$ is larger, approaching the length of the synthetic collapse window in some runs.
-- Under a pure random-walk null ($n = 100$, `minw = 20`, 95% level, one reversal-calibrated critical value reused across 200 fresh draws) the false-detection rate is about 29%. This is higher than comparable forward-test numbers in this project, such as the cumulative false-alarm rate of about 10% for `monitor()` over a 75-point horizon. The `inf` in eq. 9 defines the first down-crossing with no persistence requirement, so a transient noise-driven dip below the boundary triggers a premature $f_c$. This is a property of the literal crossing rule under finite-sample noise.
+### Validation
 
-The roxygen documentation of `radf_recovery()` carries the same caveat. Replication script: [replication/dating-and-root-inference/radf_recovery_validation.R](#script-radf_recovery_validation).
+The numbers below use $n = 100$, `minw = 20`, the 95% level and one reversal-calibrated critical value (1000 replications) reused across all draws: 200 random walks for the null and 40 draws of a smooth collapse-then-recovery process (true collapse at 40, true recovery at 65).
+
+| Rule | False detection under H0 | $f_c$ bias | $f_c$ mean abs. error | $f_r$ bias | $f_r$ mean abs. error |
+|---|---|---|---|---|---|
+| eq. 8–9 literally | 0.290 | 13.4 | 18.8 | 2.2 | 9.0 |
+| with the GSADF gate (the default) | 0.045 | 13.4 | 18.8 | 2.2 | 9.0 |
+| gate and `min_duration = psy_ds(n)` (5) | 0.020 | −1.6 | 7.6 | −4.8 | 7.3 |
+
+- The 29% false-detection rate of the literal rule does not come from the reversal. The forward `bsadf` sequence crosses the pointwise `bsadf_cv` of `radf_mc_cv()` in 29% of the same 200 random walks. A date-by-date critical value controls the size at each date and not over the whole sample, so some crossing somewhere is common. The gate on the sample-wide statistic brings the rate back to the nominal level.
+- Without a minimum duration, $f_c$ is late by 13 observations on average. In reverse time the recovery segment comes first, and a short noise-driven run above the boundary there counts as the up-crossing. The down-crossing that ends it then lies in the recovery period, so $f_c$ lands well after the true collapse, and $f_r$ is noisier for the same reason. With $L_T = 5$ the first run that counts is the reversed collapse itself. The mean absolute error of $f_c$ falls to 7.6, close to that of $f_r$, and $f_r$ is about five observations early, in the same direction and of similar size as the roughly six observations early in Table 5 of the paper.
+- $f_c \le f_r$ holds by construction whenever both dates are identified and uncensored, and it held in every replication.
+
+The roxygen documentation of `radf_recovery()` gives the same numbers, and the function emits a short caveat when it is called with `min_duration = 0`. Replication script: [replication/dating-and-root-inference/radf_recovery_validation.R](#script-radf_recovery_validation).

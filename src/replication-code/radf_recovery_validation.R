@@ -1,13 +1,14 @@
 # Validation script for radf_recovery()/radf_recovery_cv() (Phillips &
 # Shi 2014, "Financial Bubble Implosion and Reverse Regression").
 #
-# Reports both what validates cleanly (f_r, the structural f_c<=f_r
-# invariant, the reversal-calibrated CV genuinely differing from the
-# forward one) and what doesn't (f_c's bias, the H0 false-detection
-# rate) -- see docs/dating-and-root-inference.md,
-# "Reverse-regression recovery dating", for the full write-up and honest
-# accounting of these results. Run from the exuber-project/ root (or
-# adjust the devtools::load_all() path below).
+# Checks that the reversal-calibrated critical value differs from the forward
+# one, then measures the false-detection rate under a random walk and the bias
+# of f_c and f_r on a collapse-then-recovery process, for the literal crossing
+# rule of eq. 8-9 and for the two additions radf_recovery() makes: the gate on
+# the reverse GSADF and the minimum duration L_T (min_duration). See
+# docs/dating-and-root-inference.md, "Reverse-regression recovery dating".
+# Run from the exuber-project/ root (or adjust the devtools::load_all() path
+# below).
 
 Sys.setenv(NOT_CRAN = "true")
 options(exuber.parallel = FALSE, exuber.show_progress = FALSE)
@@ -16,8 +17,8 @@ devtools::load_all("exuber", quiet = TRUE)
 n <- 100; minw <- 20; lvl_lab <- "95%"
 
 cat("=== 1. Reversal-calibrated CV differs from forward CV ===\n")
-cat("(paired Monte Carlo, same underlying draws, confirms Theorem 1's\n")
-cat("endogeneity finding empirically rather than just asymptotically)\n\n")
+cat("(paired Monte Carlo on the same draws; Theorem 1 says the reverse\n")
+cat("statistic has a different null limit)\n\n")
 nrep_cv_check <- 5000
 set.seed(7)
 res_fwd <- matrix(NA_real_, nrow = n - minw, ncol = nrep_cv_check)
@@ -32,37 +33,32 @@ cv_rev <- t(apply(apply(res_rev, 2, cummax), 1, quantile, probs = c(0.9, 0.95, 0
 cat("Max abs diff (95% col):", max(abs(cv_fwd[, "95%"] - cv_rev[, "95%"])), "\n")
 cat("Mean abs diff (95% col):", mean(abs(cv_fwd[, "95%"] - cv_rev[, "95%"])), "\n\n")
 
-cat("=== 2. radf_recovery_cv(), one stable estimate (nrep=1000) reused below ===\n\n")
+cat("=== 2. radf_recovery_cv(), one estimate (nrep = 1000) reused below ===\n\n")
 cv <- radf_recovery_cv(n = n, minw = minw, nrep = 1000, seed = 99)
-zadj <- minw
+cat("reverse GSADF critical value (95%):", cv$gsadf_cv[[lvl_lab]], "\n\n")
 
-detect_once <- function(y, cv) {
+# The dating rule of radf_recovery() with a precomputed cv, so that many
+# series can share one boundary. gate = FALSE and L = 0 is the literal rule.
+detect_once <- function(y, cv, L = 0, gate = TRUE) {
+  none <- c(detected = FALSE, censored = FALSE, f_c = NA, f_r = NA)
   fit <- radf(rev(y), minw = minw)
+  if (gate && fit$gsadf[1] <= cv$gsadf_cv[lvl_lab]) return(none)
   exceed <- fit$bsadf[, 1] > cv$bsadf_cv[, lvl_lab]
-  g_e <- which(exceed)[1L]
-  if (is.na(g_e)) return(c(detected = FALSE, censored = FALSE, f_c = NA, f_r = NA))
-  after <- which(!exceed[g_e:length(exceed)])
-  if (length(after) == 0L) {
-    g_c <- length(exceed) + 1L; censored <- TRUE
-  } else {
-    g_c <- g_e + after[1L] - 1L; censored <- FALSE
-  }
-  f_r <- n + 1L - (g_e + zadj)
-  f_c <- if (censored) NA else n + 1L - min(g_c + zadj, n)
+  runs <- rle(exceed)
+  ends <- cumsum(runs$lengths)
+  first <- which(runs$values & runs$lengths >= max(L, 1))[1L]
+  if (is.na(first)) return(none)
+  g_e <- ends[first] - runs$lengths[first] + 1L
+  g_c <- ends[first] + 1L
+  censored <- g_c > length(exceed)
+  f_r <- n + 1L - (g_e + minw)
+  f_c <- if (censored) NA else n + 1L - min(g_c + minw, n)
   c(detected = TRUE, censored = censored, f_c = f_c, f_r = f_r)
 }
 
-cat("=== 3. Empirical false-detection rate under pure H0 (random walk) ===\n")
-cat("(200 fresh draws against the one stable cv from step 2)\n\n")
-set.seed(123)
-res_h0 <- t(sapply(1:200, function(i) detect_once(cumsum(rnorm(n)), cv)))
-cat(sprintf("False-detection rate: %.3f  (nominal level: %s; higher than\n", mean(res_h0[, "detected"] == 1), lvl_lab))
-cat("comparable forward-test numbers elsewhere in this project)\n\n")
-
-cat("=== 4. Detection accuracy on a synthetic collapse-then-recovery DGP ===\n")
-cat("(smooth, continuous mean-reverting collapse; an abrupt level jump would\n")
-cat("produce a spurious spike at the regime boundary)\n\n")
-run_detect <- function(seed, cv) {
+# Collapse-then-recovery process: smooth mean-reverting collapse, since an
+# abrupt level jump produces a spurious spike at the regime boundary.
+sim_crisis <- function(seed) {
   set.seed(seed)
   n1 <- 40; n2 <- 25; n3 <- 35
   expansion <- 100 * 1.03^(1:n1) + cumsum(rnorm(n1, sd = 1))
@@ -71,20 +67,42 @@ run_detect <- function(seed, cv) {
   collapse[1] <- expansion[n1] + rnorm(1, sd = 1)
   for (k in 2:n2) collapse[k] <- target + 0.9 * (collapse[k - 1] - target) + rnorm(1, sd = 1)
   recovery <- collapse[n2] + cumsum(rnorm(n3, sd = 1)) + (1:n3) * 0.5
-  y <- c(expansion, collapse, recovery)
-  out <- detect_once(y, cv)
-  c(out, true_collapse = n1, true_recovery = n1 + n2)
+  c(expansion, collapse, recovery)
 }
-res <- t(sapply(1:40, function(s) run_detect(s, cv)))
-cat(sprintf("Detection rate: %.3f\n", mean(res[, "detected"] == 1)))
-det <- res[res[, "detected"] == 1 & res[, "censored"] == 0, , drop = FALSE]
-cat(sprintf("n detected & uncensored = %d\n", nrow(det)))
-cat(sprintf("mean f_c bias = %.2f, mean f_r bias = %.2f\n",
-            mean(det[, "f_c"] - det[, "true_collapse"]), mean(det[, "f_r"] - det[, "true_recovery"])))
-cat(sprintf("mean |f_c bias| = %.2f, mean |f_r bias| = %.2f  (f_r matches the\n",
-            mean(abs(det[, "f_c"] - det[, "true_collapse"])), mean(abs(det[, "f_r"] - det[, "true_recovery"]))))
-cat("paper's own ~6-observation-early finding; f_c's bias is materially\n")
-cat("larger and not fully resolved -- see taxonomy file for discussion)\n\n")
+true_collapse <- 40; true_recovery <- 65
 
-cat("=== 5. Structural invariant: f_c <= f_r whenever both identified & uncensored ===\n")
-cat("all TRUE:", all(det[, "f_c"] <= det[, "f_r"]), "\n")
+set.seed(123)
+h0 <- replicate(200, cumsum(rnorm(n)), simplify = FALSE)
+alt <- lapply(1:40, sim_crisis)
+
+cat("=== 3. False detection under a random walk (200 draws) and dating ===\n")
+cat("=== accuracy on the collapse-then-recovery process (40 draws)     ===\n\n")
+configs <- list(
+  "literal rule (eq. 8-9)" = list(L = 0, gate = FALSE),
+  "gate only (default)" = list(L = 0, gate = TRUE),
+  "gate + min_duration = psy_ds(n)" = list(L = psy_ds(n), gate = TRUE)
+)
+rows <- lapply(configs, function(cfg) {
+  fd <- mean(sapply(h0, function(y) detect_once(y, cv, cfg$L, cfg$gate)["detected"]))
+  a <- t(sapply(alt, detect_once, cv = cv, L = cfg$L, gate = cfg$gate))
+  ok <- a[, "detected"] == 1 & a[, "censored"] == 0
+  data.frame(
+    h0_false_detection = fd,
+    alt_detected = mean(a[, "detected"]),
+    uncensored = sum(ok),
+    f_c_bias = mean(a[ok, "f_c"] - true_collapse),
+    f_c_mae = mean(abs(a[ok, "f_c"] - true_collapse)),
+    f_r_bias = mean(a[ok, "f_r"] - true_recovery),
+    f_r_mae = mean(abs(a[ok, "f_r"] - true_recovery)),
+    f_c_le_f_r = all(a[ok, "f_c"] <= a[ok, "f_r"])
+  )
+})
+tab <- do.call(rbind, rows)
+print(round(tab[, 1:7], 3))
+cat("\nf_c <= f_r whenever both are identified and uncensored:", all(tab$f_c_le_f_r), "\n\n")
+
+cat("=== 4. The 29% is the pointwise boundary, not the reversal ===\n")
+cat("(forward bsadf against radf_mc_cv()'s bsadf_cv on the same 200 draws)\n\n")
+fcv <- radf_mc_cv(n, minw = minw, nrep = 1000, seed = 99)
+fwd_rate <- mean(sapply(h0, function(y) any(radf(y, minw = minw)$bsadf[, 1] > fcv$bsadf_cv[, lvl_lab])))
+cat(sprintf("forward date-by-date crossing rate under H0: %.3f\n", fwd_rate))

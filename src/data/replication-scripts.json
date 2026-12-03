@@ -288,6 +288,13 @@
   },
   {
     "family": "alternative-paradigms",
+    "name": "radf_qpwy_bootstrap_b499_check",
+    "file": "radf_qpwy_bootstrap_b499_check.R",
+    "lang": "r",
+    "output": true
+  },
+  {
+    "family": "alternative-paradigms",
     "name": "radf_qpwy_bootstrap_validation",
     "file": "radf_qpwy_bootstrap_validation.R",
     "lang": "r",

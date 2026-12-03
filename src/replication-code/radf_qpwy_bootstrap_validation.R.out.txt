@@ -66,3 +66,15 @@ t3, n = 100, 200 reps
                            pwy   psy qpwy0.5 qpwy0.8
 detected                 0.505 0.535    0.53   0.375
 alarm before origination 0.035 0.070    0.04   0.045
+gaussian, n = 60, 100 reps
+                          pwy  psy qpwy0.5 qpsy0.5 qpwy0.8 qpsy0.8
+detected                 0.30 0.36    0.29    0.38    0.23    0.29
+alarm before origination 0.08 0.05    0.04    0.02    0.05    0.04
+t3, n = 60, 100 reps
+                          pwy  psy qpwy0.5 qpsy0.5 qpwy0.8 qpsy0.8
+detected                 0.37 0.47    0.38    0.42    0.26    0.23
+alarm before origination 0.03 0.02    0.01    0.03    0.06    0.03
+
+done
+
+[exit status 0, 82229 s]

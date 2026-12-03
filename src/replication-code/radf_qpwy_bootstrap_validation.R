@@ -63,11 +63,11 @@ cat(sprintf("QPSY path, series shifted by 37.5: max|diff| = %.2e\n", max(abs(shi
 # Worker cluster (sections 3 and 4) ------------------------------------------
 cl <- parallel::makeCluster(ncores)
 on.exit(parallel::stopCluster(cl), add = TRUE)
-parallel::clusterEvalQ(cl, {
+invisible(parallel::clusterEvalQ(cl, {
   pkgload::load_all("exuber", compile = FALSE, quiet = TRUE)
   options(exuber.parallel = FALSE)
   NULL
-})
+}))
 
 gauss <- function(n) rnorm(n)
 t3 <- function(n) rt(n, df = 3)

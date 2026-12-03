@@ -7,12 +7,9 @@ This file covers methods that address the same problem, detecting explosive or b
 
 | Method | Paper | Status |
 |---|---|---|
-| [Quantile-based detection](#quantile-based-detection) | Pavlidis (2025); Wu, Shi & Wu (2025) | the global test, `QPWY` and `QPSY` monitoring are done, with an asymptotic and a bootstrap boundary (the asymptotic one is oversized away from the median); Pavlidis's `Un`/`QKS` is not implemented |
-| [Noncausal / local explosive dynamics](#noncausal--local-explosive-dynamics) | Blasques, Koopman, Mingoli & Telg (2025) | evaluated, not implemented |
-| [Spectral fragility](#spectral-fragility-out-of-scope) | Bhandari (arXiv) | out of scope |
-| [Stochastic tree asset pricing](#stochastic-tree-asset-pricing-out-of-scope) | Gourieroux & Jasiak (2025) | out of scope (pricing, not testing) |
+| [Quantile-based detection](#quantile-based-detection) | Wu, Shi & Wu (2025) | the global test, `QPWY` and `QPSY` monitoring are done, with an asymptotic and a bootstrap boundary (the asymptotic one is oversized away from the median) |
 
-All papers are from the *JTSA* 46(5) special issue except Bhandari (arXiv). See [references.md](/replication/references).
+The quantile papers are from the *JTSA* 46(5) special issue. See [references.md](/replication/references).
 
 ## Quantile-based detection
 
@@ -20,12 +17,11 @@ Status: the global test is `quantile_test()`, and the recursive monitoring exten
 
 ### Sources
 
-- Pavlidis, E. G. (2025). Bubbles and crashes: A tale of quantiles. *JTSA*, 46(5), 884–907.
 - Wu, R., Shi, S. & Wu, J. (2025). Quantile analysis for financial bubble detection and surveillance. *JTSA*, 46(5), 908–931. Shi is a coauthor of PSY, so this is a quantile-based test from inside the same lineage.
 
 ### Idea
 
-These papers characterise explosive behaviour through quantile regression (QR) at chosen points of the conditional distribution, in place of a recursive mean-regression ADF statistic.
+Quantile-based detection characterises explosive behaviour through quantile regression (QR) at chosen points of the conditional distribution, in place of a recursive mean-regression ADF statistic.
 
 The global test of Wu, Shi & Wu (eq. 18) is the QR analogue of the DF $t$-ratio:
 
@@ -120,7 +116,7 @@ The cost is one full statistic path for each replicate. A `QPWY` path takes abou
 | `QPSY`, 60 | Gaussian | 0.9 | 0.275 | 0.050 | 0.042 | 2.27 | 3.82 (0.83) | 3.57 |
 | `QPSY`, 60 | $t_3$ | 0.9 | 0.467 | 0.100 | 0.058 | 2.27 | 6.06 (2.71) | 6.16 |
 
-`QPWY` uses 200 series and 199 bootstrap replicates, `QPSY` uses 120 series and 99 replicates, so the sizes are good to about 1.5 and 2 points. At the median all three boundaries agree. Away from the median the asymptotic boundary is too low, and the size reaches 0.19 for `QPWY` and 0.47 for `QPSY`. The mean bootstrap boundary is within 0.3 of the exact one in every row, and the bootstrap size is at most 0.065 in nine of the ten rows. The exception is `QPSY` with $t_3$ innovations at $\tau = 0.9$, where the bootstrap size is 0.100. The bootstrap boundary of a single series is noisy in that case (sd 2.71, against a mean of 6.06), because 99 replicates of a heavy-tailed double supremum over windows of 14 to 60 observations estimate its 95% quantile poorly. A few series receive a boundary well below the exact value and reject too often. In practice we advise at least 199 replicates, and with short samples and heavy tails we agree with the paper that extreme quantiles should be avoided.
+`QPWY` uses 200 series and 199 bootstrap replicates, `QPSY` uses 120 series and 99 replicates, so the sizes are good to about 1.5 and 2 points. At the median all three boundaries agree. Away from the median the asymptotic boundary is too low, and the size reaches 0.19 for `QPWY` and 0.47 for `QPSY`. The mean bootstrap boundary is within 0.3 of the exact one in every row, and the bootstrap size is at most 0.065 in nine of the ten rows. The exception is `QPSY` with $t_3$ innovations at $\tau = 0.9$, where the bootstrap size is 0.100. The bootstrap boundary of a single series is noisy in that case (sd 2.71, against a mean of 6.06), because 99 replicates of a heavy-tailed double supremum over windows of 14 to 60 observations estimate its 95% quantile poorly. A few series receive a boundary well below the exact value and reject too often. A rerun of that row with 499 replicates, close to the default `nrep = 500`, on the same 120 series and 40 more (2026-12-03, [radf_qpwy_bootstrap_b499_check.R](#script-radf_qpwy_bootstrap_b499_check)) gives a bootstrap size of 0.075 on the original 120 and 0.062 on all 160, against 0.058 and 0.044 for the exact boundary. On the same 160 series, 99 replicates give 0.081. With about 1.7 points of Monte Carlo error at 160 series, the size at the default number of replicates is close to nominal, so most of the excess came from using too few replicates. The boundary still varies a lot from series to series (sd 2.42 at 499 replicates), because it is conditional on each series' own residuals. In practice keep the default number of replicates or more, and with short samples and heavy tails we agree with the paper that extreme quantiles should be avoided.
 
 **Detection.** We compared detection rates on the design of Table V of the paper: an end-of-sample bubble that starts at $0.8\,T$ with root $1 + T^{-0.6}$, at $n = 100$ with 200 series. A detection is a first alarm after the true origination, and the PWY and PSY monitors use the flat `sadf_cv` and `gsadf_cv` of `radf_mc_cv()`. `QPWY` uses the bootstrap boundary with 199 replicates and fixed quantiles, and not the data-selected $\tau^*$ of the paper.
 
@@ -144,36 +140,3 @@ The results agree with Table V in some respects and not in others. With Gaussian
 
 **Kernel.** The paper estimates $\hat f(b_\tau)$ with an Epanechnikov kernel, and `quantile_check_density()` uses a Gaussian kernel with the same bandwidth $h = 0.9\, T^{-1/5} \min\{\mathrm{sd}, \mathrm{IQR}/1.34\}$. We compared the two on QPWY at $n = 100$ (60 series). The Epanechnikov kernel raises the median $\hat f$ by 4 to 13% and the mean path maximum by 5% (Gaussian innovations) to 15% ($t_3$, $\tau = 0.9$), and the path maxima of the two kernels have a correlation of at least 0.97. The bootstrap boundary rises by the same proportion, so the size does not visibly change: with $B = 49$ it is 0.050 against 0.067 for $t_3$ at $\tau = 0.9$, and 0.017 against 0.050 for Gaussian innovations at $\tau = 0.5$, which are differences of one or two series out of 60. The asymptotic boundary does not depend on the kernel, so with the paper's kernel it would be somewhat more oversized than the table shows.
 
-### Pavlidis's quantile-autoregressive tests: not implemented
-
-Pavlidis characterises bubbles through unit-root quantile-autoregressive models in which the largest autoregressive root may vary by quantile (below 1 at low quantiles and crashes, above 1 at high quantiles and expansions). Pages 6–7 (eq. 5–11) give the same ADF regression form as `radf()`, fitted by quantile regression at chosen $\tau$. The statistics are $U_n(\tau) = n\,(\hat\alpha_1(\tau) - 1)$ (coefficient-based) and $\mathrm{QKS} = \sup_{\tau \in \mathcal T} U_n(\tau)$ (eq. 11). Critical values come from a residual or sieve bootstrap (page 7, steps 1–5) that is close to the Pedersen–Schütte bootstrap of `radf_sb_()`: fit an AR($q$) to $\operatorname{diff}(y)$ under $H_0$, resample the centred residuals and rebuild the series by cumulation. Table 2 of the paper gives empirical sizes (N(0,1), $t_3$ and $t_2$ errors, $n = 100, 200, 300, 400$).
-
-The tests are not implemented because the bootstrap does not reproduce the published sizes. In a prototype, the size of $U_n(\tau = 0.5)$ at $n = 100$ with N(0,1) errors matched Table 2 (0.050 against 0.053), but $U_n$ at higher $\tau$ and $\mathrm{QKS}$ were oversized (0.075–0.100 against 0.052–0.063 published). Comparing the oracle null distribution of $U_n$ and $\mathrm{QKS}$ (1000 i.i.d. random walks, no bootstrap) with the critical values implied by the bootstrap on a single series, the bootstrap critical value stays substantially below the oracle at $\tau = 0.5, 0.8, 0.9$ even at 1999 bootstrap replications, so the gap is not a matter of replication count. Only $\tau = 0.95$ and $\mathrm{QKS}$ came close to the oracle at large `nboot`. The statistic $U_n(\tau) = n(\hat\alpha_1(\tau) - 1)$ is very sensitive to small differences in $\hat\alpha_1$, because the coefficient is near 1 and $n \approx 99$ amplifies third-decimal differences by about 100. A next step would be to compare the bootstrap and oracle distributions of $\hat\alpha_1$ itself at several $\tau$, or to implement $\mathrm{QKS}$ alone, the headline statistic of the paper, which calibrated well.
-
-## Noncausal / local explosive dynamics
-
-Status: evaluated, not implemented.
-
-### Source
-
-Blasques, F., Koopman, S. J., Mingoli, G. & Telg, S. (2025). A Novel Test for the Presence of Local Explosive Dynamics. *JTSA*, 46(5), 966–980, `doi:10.1111/jtsa.70001`.
-
-### Idea
-
-The test is built for mixed causal-noncausal autoregressive processes, a model class in which part of the dynamics depends on future shocks (anticipative or noncausal terms) as well as past ones. The premise is that bubbles come from an extreme shock acting through the forward-looking component of the model, and not from a recursively estimated explosive AR root on the past alone. The distribution of the test statistic is derived analytically or approximated numerically, depending on the assumed error distribution. The application is a monthly oil price index, framed partly as a Value-at-Risk-style risk-assessment tool.
-
-### Fit with exuber
-
-Mixed causal-noncausal AR models need their own estimation. There is no closed-form OLS or QR reduction. Noncausal components are typically estimated by approximate or simulated maximum likelihood under a specified non-Gaussian error distribution, because noncausal processes are identifiable only with non-Gaussian innovations. None of the recursive least squares of `exubercore` applies, nor does any transform-and-reuse approach of the kind used for STADF, the sign-based test or PDC. It would be a separate statistical framework with a new estimation dependency, and no mainstream R package for noncausal AR fitting is available.
-
-## Spectral fragility (out of scope)
-
-Bhandari, A. Rational Bubbles at the Spectral Edge: An Operator-Spectral Theory of Fragility, Identification and Finite-Sample Certification. arXiv:2607.03933.
-
-The paper detects factor and co-movement spectral fragility. It identifies market fragility through the strength of a dominant factor extracted from cross-sectional co-movement (fewer independent factors during crises than in calm periods). It is not a right-tailed unit-root test on a single series, and it detects fragility contemporaneously and not predictively. It is not built on ADF machinery, and it addresses market-wide fragility and not the explosiveness of a specific series, so it falls outside the scope of exuber.
-
-## Stochastic tree asset pricing (out of scope)
-
-Gourieroux, C. & Jasiak, J. (2025). A Stochastic Tree for Bubble Asset Modelling and Pricing. *JTSA*, 46(5), 932–944.
-
-The paper presents a stochastic-tree representation for modelling, forecasting and pricing bubbles, with closed-form option-pricing formulas. It is an asset-pricing model and not a test for the presence of a bubble, and exuber is concerned with testing.

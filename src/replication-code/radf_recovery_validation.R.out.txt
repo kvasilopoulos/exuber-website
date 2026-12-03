@@ -1,30 +1,31 @@
 === 1. Reversal-calibrated CV differs from forward CV ===
-(paired Monte Carlo, same underlying draws, confirms Theorem 1's
-endogeneity finding empirically rather than just asymptotically)
+(paired Monte Carlo on the same draws; Theorem 1 says the reverse
+statistic has a different null limit)
 
 Max abs diff (95% col): 0.1148564 
 Mean abs diff (95% col): 0.03779908 
 
-=== 2. radf_recovery_cv(), one stable estimate (nrep=1000) reused below ===
+=== 2. radf_recovery_cv(), one estimate (nrep = 1000) reused below ===
 
-=== 3. Empirical false-detection rate under pure H0 (random walk) ===
-(200 fresh draws against the one stable cv from step 2)
+reverse GSADF critical value (95%): 1.940901 
 
-False-detection rate: 0.290  (nominal level: 95%; higher than
-comparable forward-test numbers elsewhere in this project)
+=== 3. False detection under a random walk (200 draws) and dating ===
+=== accuracy on the collapse-then-recovery process (40 draws)     ===
 
-=== 4. Detection accuracy on a synthetic collapse-then-recovery DGP ===
-(smooth, continuous mean-reverting collapse; an abrupt level jump would
-produce a spurious spike at the regime boundary)
+                                h0_false_detection alt_detected uncensored
+literal rule (eq. 8-9)                       0.290            1         40
+gate only (default)                          0.045            1         40
+gate + min_duration = psy_ds(n)              0.020            1         40
+                                f_c_bias f_c_mae f_r_bias f_r_mae
+literal rule (eq. 8-9)            13.375  18.775    2.200   9.000
+gate only (default)               13.375  18.775    2.200   9.000
+gate + min_duration = psy_ds(n)   -1.600   7.550   -4.825   7.325
 
-Detection rate: 1.000
-n detected & uncensored = 40
-mean f_c bias = 13.38, mean f_r bias = 2.20
-mean |f_c bias| = 18.77, mean |f_r bias| = 9.00  (f_r matches the
-paper's own ~6-observation-early finding; f_c's bias is materially
-larger and not fully resolved -- see taxonomy file for discussion)
+f_c <= f_r whenever both are identified and uncensored: TRUE 
 
-=== 5. Structural invariant: f_c <= f_r whenever both identified & uncensored ===
-all TRUE: TRUE 
+=== 4. The 29% is the pointwise boundary, not the reversal ===
+(forward bsadf against radf_mc_cv()'s bsadf_cv on the same 200 draws)
 
-[exit status 0, 65 s]
+forward date-by-date crossing rate under H0: 0.290
+
+[exit status 0, 134 s]

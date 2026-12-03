@@ -29,12 +29,11 @@ the paper library holds local PDF copies of all 52 papers, linked inline. Harvey
 | 2 | Kurozumi, E., Skrobotov, A. & Tsarev, A. (2024). "Time-Transformed Test for Bubbles under Non-stationary Volatility." *J. Financial Econometrics*. `doi:10.1093/jjfinec/nbae026` | open (arXiv:2012.13937) | done |
 | 3 | Harvey, D.I., Leybourne, S.J. & Zu, Y. (2019). "Testing explosive bubbles with time-varying volatility." *Econometric Reviews*, 38(10), 1131-1151. | open (Nottingham Granger Centre DP 18/05) | done |
 | 4 | Harvey, D.I., Leybourne, S.J., Taylor, A.M.R. & Zu, Y. (2024/2025). "A new heteroskedasticity-robust test for explosive bubbles." *JTSA*, 46(5), 846-866. `doi:10.1111/jtsa.12784` | open (CC-BY) | done (with-intercept variant) |
-| 5 | Hafner, C.M. (2020). "Testing for Bubbles in Cryptocurrencies with Time-Varying Volatility." *J. Financial Econometrics*, 18(2), 233-249. | open (EconStor/IRTG 1792 DP 2018-005, SSRN itself blocks automated fetch) | evaluated, not implemented |
-| 6 | Pedersen, T.Q. & Montes Schütte, E.C. (2020). "Testing for Explosive Bubbles in the Presence of Autocorrelated Innovations." *J. Empirical Finance*, 58, 207-225. | open (Aarhus CREATES RP 2017-9) | evaluated, mostly already covered by `radf_sb_cv()` |
-| 7 | Kurozumi, E. & Nishi, M. (2025). "Testing for a bubble with a stochastically varying explosive coefficient." *JTSA*, 46(5), 945-965. | open (Open Access article); the article was never paywalled, but Wiley needs JS to serve it, which plain `curl` cannot do | todo, newly surfaced |
-| 8 | Sarkar, A. & Wells, M.T. (2026). "Is There an AI Bubble? Robust Date-Stamping for Periods of Exuberance." arXiv:2604.12062 (preprint). Theory: Sarkar & Wells, "Double Local-to-Unity," arXiv:2512.06823. | open + | |
+| 5 | Hafner, C.M. (2020). "Testing for Bubbles in Cryptocurrencies with Time-Varying Volatility." *J. Financial Econometrics*, 18(2), 233-249. | open (EconStor/IRTG 1792 DP 2018-005, SSRN itself blocks automated fetch) | done, `radf_wb_cv(..., dist_skew = TRUE)` |
+| 6 | Pedersen, T.Q. & Montes Schütte, E.C. (2020). "Testing for Explosive Bubbles in the Presence of Autocorrelated Innovations." *J. Empirical Finance*, 58, 207-225. | open (Aarhus CREATES RP 2017-9) | done, through `radf_sb_cv()` |
+| 7 | Kurozumi, E. & Nishi, M. (2025). "Testing for a bubble with a stochastically varying explosive coefficient." *JTSA*, 46(5), 945-965. | open (Open Access article); the article was never paywalled, but Wiley needs JS to serve it, which plain `curl` cannot do | done (`ssu_test()`, `cusum_test()`) |
+| 8 | Sarkar, A. & Wells, M.T. (2026). "Is There an AI Bubble? Robust Date-Stamping for Periods of Exuberance." *Frontiers of Mathematical Finance* 10, 1–42. doi:10.3934/fmf.2026005. Preprint arXiv:2604.12062. Theory: Sarkar & Wells, "Double Local-to-Unity," arXiv:2512.06823. | open + | |
 | 9 | Monschang, V. & Wilfling, B. (2021). "Sup-ADF-style bubble-detection methods under test." *Empirical Economics*, 61, 145-172. `doi:10.1007/s00181-020-01859-7` | open (CQE WP 78/2019) | DGP source, a TGARCH leverage and lognormal-mixture bubble DGP, see [simulation-dgps.md](/replication/simulation-dgps#12-tgarch11-with-leverage-effect) |
-| 10 | Richter, S., Wang, W. & Wu, W.B. (2023, orig. 2018). "A supreme test for periodic explosive GARCH." *Econometrics* (MDPI); arXiv:1812.03475. | open | DGP source, a volatility-bubble GARCH (not a price-bubble one), out of scope for `radf()`, see [simulation-dgps.md](/replication/simulation-dgps#adjacent-not-a-price-level-dgp) |
 
 ## Dating and root inference
 
@@ -44,7 +43,7 @@ the paper library holds local PDF copies of all 52 papers, linked inline. Harvey
 | Harvey, D.I., Leybourne, S.J. & Whitehouse, E.J. (2020). "Date-stamping multiple bubble regimes." *J. Empirical Finance*, 58, 226-246. `doi:10.1016/j.jempfin.2020.06.004` | open (supplied by user; same blocker as HLS) | HLW |
 | Pang, T., Du, L. & Chong, T.T.L. (2021). "Estimating multiple breaks in nonstationary autoregressive models." *J. Econometrics*, 221(1), 277-311. | open (MPRA 92074) | PDC |
 | Kurozumi, E. & Skrobotov, A. (2023). "On the asymptotic behavior of bubble date estimators." *JTSA*, 44(4), 359-373. | open (arXiv:2110.04500) | KS |
-| Kurozumi, E. & Skrobotov, A. (2023). "Improving the accuracy of bubble date estimators under time-varying volatility." arXiv:2306.02977. | open | newly found; a two-step WLS-based dating estimator |
+| Kurozumi, E. & Skrobotov, A. (2023). "Improving the accuracy of bubble date estimators under time-varying volatility." arXiv:2306.02977 (v2, October 2026). | open | newly found; a two-step WLS-based dating estimator |
 | Kejriwal, M., Nguyen, L. & Perron, P. (2025). "An Improved Procedure for Retrospectively Dating the Emergence and Collapse of Bubbles." *JTSA*, 46(5). `doi:10.1111/jtsa.12810` | open (institutional access) | |
 | Kurozumi, E. & Skrobotov, A. (2025). "Confidence Sets for the Emergence, Collapse, and Recovery Dates of a Bubble." arXiv:2511.16172 | open | |
 | Phillips, P. C. B., & Magdalinos, T. (2007). "Limit theory for moderate deviations from a unit root." *J. Econometrics*, 136(1), 115-130. Working paper: Cowles Foundation DP 1471 (July 2004). | open | Theorem 4.3 |
@@ -63,7 +62,7 @@ the paper library holds local PDF copies of all 52 papers, linked inline. Harvey
 | Kurozumi, E. (2020). "Asymptotic properties of bubble monitoring tests." *Econometric Reviews*, 39(5), 510-538. `doi:10.1080/07474938.2019.1697086` | open (institutional access) | |
 | Kurozumi, E. (2021). "Asymptotic Behavior of Delay Times of Bubble Monitoring Tests." *JTSA*, 42(3), 314-337. `doi:10.1111/jtsa.12569` | open (institutional access) | |
 | Horváth, L. & Trapani, L. (2026). "Real-time monitoring with RCA models." *Econometric Theory*, 42, 514-547. Working paper arXiv:2312.11710. | open | |
-| Astill, S., Taylor, A.M.R. & Zu, Y. (2026, forthcoming). "Covariate Augmented CUSUM Bubble Monitoring Procedures." *Econometric Theory*. Working paper: Essex Finance Centre WP 94. | open | |
+| Astill, S., Taylor, A.M.R. & Zu, Y. (2026). "Covariate-augmented CUSUM bubble monitoring procedures." *Econometric Theory*, published online. doi:10.1017/S0266466626100383. Working paper: Essex Finance Centre WP 94. | open | |
 | Breitung, J. & Diegel, M. (2025). "Sequential Detector Statistics for Speculative Bubbles." *JTSA*, 46(5). | open (via EconStor) | newly surfaced, and a direct match |
 
 ## Multivariate
@@ -71,28 +70,23 @@ the paper library holds local PDF copies of all 52 papers, linked inline. Harvey
 | Citation | Access | Notes |
 |---|---|---|
 | Chen, Y., Phillips, P.C.B. & Shi, S. (2020/2023). "Common Bubble Detection in Large Dimensional Financial Systems." *J. Financial Econometrics*, 21(4), 989-1063. Working paper: Cowles Foundation DP 2251. | open | done, `radf_common()` |
-| Evripidou, A.C., Harvey, D.I., Leybourne, S.J. & Sollis, R. (2022). "Testing for Co-explosive Behaviour in Financial Time Series." *OBES*, 84(3), 624-650. `doi:10.1111/obes.12487` | open (institutional access) | evaluated |
+| Evripidou, A.C., Harvey, D.I., Leybourne, S.J. & Sollis, R. (2022). "Testing for Co-explosive Behaviour in Financial Time Series." *OBES*, 84(3), 624-650. `doi:10.1111/obes.12487` | open (institutional access) | done, `cobubble_test()` |
 | Phillips, P.C.B. & Yu, J. (2011). "Dating the Timeline of Financial Bubbles During the Subprime Crisis." *Quantitative Economics*, 2(3), 455-491. `doi:10.3982/QE82` | open (Cowles DP 1770) | evaluated, no new code needed |
-| Greenaway-McGrevy, R. & Phillips, P.C.B. (2015/2016). "Hot Property in New Zealand: Empirical Evidence of Housing Bubbles in the Metropolitan Centres." *NZ Economic Papers*, 50(1), 88-113. Working paper: Cowles Foundation DP 2004. | open | evaluated, not implemented |
-| Astill, S., Taylor, A.M.R., Kellard, N. & Korkos, I. (2023). "Using covariates to improve the efficacy of univariate bubble detection methods." *J. Empirical Finance*, 70, 342-366. `doi:10.1016/j.jempfin.2022.12.008` | open (CC BY) via the Essex repository | evaluated, not implemented, see open-research-directions.md |
+| Greenaway-McGrevy, R. & Phillips, P.C.B. (2015/2016). "Hot Property in New Zealand: Empirical Evidence of Housing Bubbles in the Metropolitan Centres." *NZ Economic Papers*, 50(1), 88-113. Working paper: Cowles Foundation DP 2004. | open | done, `contagion_reg()` |
 
 ## Open research directions
 
 | Citation | Access | Notes |
 |---|---|---|
 | Skrobotov, A. (2023). "Testing for explosive bubbles: a review." *Dependence Modeling*, 11(1), 1-26. | open (arXiv:2207.08249) | the source of the whole project |
-| Lui, Y.L., Phillips, P.C.B. & Yu, J. (2024). "Robust Testing for Explosive Behavior with Strongly Dependent Errors." *J. Econometrics*, 238(2), 105626. Working paper: Cowles Foundation DP 2350. | open | evaluated, not implemented |
-| Qian, J. & Su, L. (2016). "Shrinkage Estimation of Regression Models With Multiple Structural Changes." *Econometric Theory*, 32(6), 1376-1433. `doi:10.1017/S0266466615000237` | open (institutional access) via Cambridge Core; not itself a bubble-specific application | no bubble-specific LASSO precedent found |
 
 ## Alternative paradigms
 
 | Citation | Access | Notes |
 |---|---|---|
-| Pavlidis, E.G. (2025). "Bubbles and crashes: A tale of quantiles." *JTSA*, 46(5), 884-907. | open (Lancaster ePrints) | quantile-based |
 | Wu, R., Shi, S. & Wu, J. (2025). "Quantile analysis for financial bubble detection and surveillance." *JTSA*, 46(5), 908-931. | open (institutional access) | quantile-based |
-| Blasques, F., Koopman, S.J., Mingoli, G. & Telg, S. (2025). "A Novel Test for the Presence of Local Explosive Dynamics." *JTSA*, 46(5), 966-980. `doi:10.1111/jtsa.70001` | open (Tinbergen DP 24-036/III) | noncausal |
-| Gourieroux, C. & Jasiak, J. (2025). "A Stochastic Tree for Bubble Asset Modelling and Pricing." *JTSA*, 46(5), 932-944. | open (institutional access, and the article is Open Access itself) | out of scope, since it concerns pricing and not testing |
-| Bhandari, A. "Rational Bubbles at the Spectral Edge." arXiv:2607.03933. | open | out of scope, since it is an entirely different paradigm |
+| Blasques, F., Koopman, S.J., Mingoli, G. & Telg, S. (2025). "A Novel Test for the Presence of Local Explosive Dynamics." *JTSA*, 46(5), 966-980. `doi:10.1111/jtsa.70001` | open (Tinbergen DP 24-036/III) | DGP source for `sim_mar()` |
+| Gourieroux, C. & Jasiak, J. (2025). "A Stochastic Tree for Bubble Asset Modelling and Pricing." *JTSA*, 46(5), 932-944. | open (institutional access, and the article is Open Access itself) | DGP source for `sim_tree()` (the pricing model itself is out of scope) |
 | Chan, J.C.C. & Santi, C. (2021). "Speculative Bubbles in Present-Value Models: A Bayesian Markov-Switching State Space Approach." *J. Economic Dynamics and Control*, 127, 104101. | open (author's site) | DGP source, Markov-switching bubble/collapse timing, see [simulation-dgps.md](/replication/simulation-dgps#14-markov-switching-present-value-bubble) |
 | Chen, H., Chen, L., Huang, D., Li, Y. & Zhang, Z. (2026). "Technology Fundamentals and False Bubble Detection: Evidence from Dot-Com and AI Episodes." arXiv:2604.25826. | open | DGP source, deterministic false-bubble null, see [simulation-dgps.md](/replication/simulation-dgps#15-deterministic-technology-adoption-false-bubble-null) |
 

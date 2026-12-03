@@ -14,8 +14,6 @@ Status labels are the ones used in [volatility-robustness.md](/replication/volat
 | [FLUC statistic: `monitor(boundary = "fluc")`](#fluc-monitorboundary--fluc) | Homm & Breitung (2012) | done |
 | [Closed-form SADF and GSADF boundaries](#kurozumi-2020-2021-sadf-and-gsadf-boundaries) | Kurozumi (2020) | done: `monitor(boundary = "kurozumi", s0 = 0/0.4/0.8)` |
 | [LBI test and sequential monitoring](#breitung--diegel-2025-lbi-test-and-sequential-extension) | Breitung & Diegel (2025) | done: `lbi_test()`, `monitor_lbi()` with the constant boundary `mCUSUM`/`wCUSUM` |
-| [Robust Chebyshev-type monitoring (RCA)](#horváth--trapani-20232026-rca-monitoring) | Horváth & Trapani (2023/2026) | evaluated, not implemented |
-| Delay-time paper | Kurozumi (2021) | evaluated, not implemented |
 
 All papers are listed in [references.md](/replication/references#monitoring).
 
@@ -25,8 +23,7 @@ All papers are listed in [references.md](/replication/references#monitoring).
 2. Astill, S., Harvey, D. I., Leybourne, S. J., Taylor, A. M. R. & Zu, Y. (2023). CUSUM-Based Monitoring for Explosive Episodes in Financial Data in the Presence of Time-Varying Volatility. *Journal of Financial Econometrics*, 21(1), 187–227, `doi:10.1093/jjfinec/nbab009` ("AHLTZ"). The earlier companion, Astill, Harvey, Leybourne, Sollis & Taylor (2018), Real-Time Monitoring for Explosive Financial Bubbles, *JTSA*, 39, 863–891 ("AHLST"), compares each monitoring statistic with the maximum of the training sample and not with a CUSUM boundary.
 3. Whitehouse, E. J., Harvey, D. I. & Leybourne, S. J. (2025). Real-time monitoring procedures for early detection of bubbles. *International Journal of Forecasting*, 41(3), 1260–1277, `doi:10.1016/j.ijforecast.2024.12.005`. Open access. It supplies the AHLST decision rule and false-positive-rate formula below.
 4. Kurozumi, E. (2020). Asymptotic properties of bubble monitoring tests. *Econometric Reviews*, 39(5), 510–538, `doi:10.1080/07474938.2019.1697086`. It extends SADF and GSADF to a monitoring scheme, studies a CUSUM detector next to them and derives monitoring-period critical values under moderate-deviation and local-to-unity asymptotics. Kurozumi, E. (2021). Asymptotic Behavior of Delay Times of Bubble Monitoring Tests. *JTSA*, 42(3), 314–337, `doi:10.1111/jtsa.12569`, concerns the stochastic order of the detection delay.
-5. Horváth, L. & Trapani, L. (2026). Real-time monitoring with RCA models. *Econometric Theory*, 42, 514–547. Working paper arXiv:2312.11710.
-6. Astill, S., Taylor, A. M. R. & Zu, Y. (2026, forthcoming). Covariate Augmented CUSUM Bubble Monitoring Procedures. *Econometric Theory*. Essex Finance Centre Working Paper No. 94. Section 3 restates the CUSUM statistic and boundary of Homm & Breitung and the volatility-robust modification of Astill et al., with equation numbers and page references.
+6. Astill, S., Taylor, A. M. R. & Zu, Y. (2026). Covariate-augmented CUSUM bubble monitoring procedures. *Econometric Theory*, published online. https://doi.org/10.1017/S0266466626100383. Working paper: Essex Finance Centre Working Paper No. 94. Section 3 restates the CUSUM statistic and boundary of Homm & Breitung and the volatility-robust modification of Astill et al., with equation numbers and page references.
 7. Breitung, J. & Diegel, M. (2025). Sequential Detector Statistics for Speculative Bubbles. *JTSA*, 46(5).
 
 ## The two families
@@ -248,35 +245,3 @@ Table 1 ($k = 10$, NIID and GARCH(1,1) errors) reports an empirical FPR for the 
 
 In the empirical application, $A^{AR,\max}(k)$ detects the bubble in the US house price-to-rent ratio that preceded the 2007/08 financial crisis as early as 1999:Q1, against 2000:Q1 for $\mathrm{AMAX}(k)$, an improvement of four quarters (Table 2).
 
-## Horváth & Trapani (2023/2026): RCA monitoring
-
-Status: evaluated, not implemented.
-
-The WLS-residual CUSUM detector (eq. 2.4) over a training window of length $m$ is
-
-$$
-Z_m(k) = \sum_{i=m+1}^{m+k} \frac{(y_i - \hat\theta_m y_{i-1})\, y_{i-1}}{1 + y_{i-1}^2}, \qquad k \ge 1 .
-$$
-
-For the open-ended or long-horizon case the boundary function (eq. 2.5/2.9) is
-
-$$
-g_{m,\gamma}(k) = c_{\gamma,\alpha}\, s\, m^{1/2} \left(1 + \frac{k}{m}\right) \left(\frac{k}{m+k}\right)^{\gamma}, \qquad 0 \le \gamma < \tfrac12,
-$$
-
-and a short-horizon variant (eq. 2.10) is $g_{m,\gamma}(k) = c_{\gamma,\alpha}\, s\, m^{1/2 - \gamma} k$, used when the monitoring horizon $m'$ is $o(m)$. The stopping time is $\tau_{m,\gamma} = \inf\{k \ge 1 : Z_m(k) \ge g_{m,\gamma}(k)\}$. The constant $c_{\gamma,\alpha}$ controls size, like $b_\alpha$ of Homm & Breitung. The paper also defines a Page-CUSUM variant for a shorter detection delay.
-
-Table 5.4 (median detection delay, no covariates, $m = 200$): in Case I ($\delta_0 = 0.5$) the standard weighted CUSUM ($\gamma = 0$) has a median delay of 54 and the standardised CUSUM ($c_{\gamma,0.5}$) has 37, a reduction of about 30%, at the price of lower empirical power (a rejection frequency of 0.465 against 0.705). In the application to Los Angeles daily housing prices ($m, m' \in \{100, 200\}$), the ex-post analysis dates the break at 4 February 2009. The real-time procedure with no covariates flags a change point on 2–15 June 2009, depending on the windows, a delay of about four months. Adding covariates (interest-rate proxies, VXO, the Weekly Economic Indicator) moves the flag to 18 May 2009 in the richest specification (Table 6.2).
-
-**Why it is not implemented.** The statistic $Z_m(k)$ is a single `cumsum()` after an OLS coefficient $\hat\theta_m$ from the training window, so it is as cheap as `monitor_cusum()`. The obstacles are the critical values and a nuisance parameter.
-
-- Several boundary regimes need their own critical values: open-ended (eq. 2.5), closed-ended long-horizon (eq. 2.9) and closed-ended short-horizon (eq. 2.10).
-- For $\gamma < 1/2$ the critical value solves a Brownian-motion sup-norm probability, $P(\sup |W(u)| < c_\gamma)$ (eq. 3.4). For $\gamma = 1/2$ it follows a Darling–Erdős extreme-value asymptotic (eq. 3.5–3.6), $c_{\alpha,0.5} = [x + b(\log m)]/a(\log m)$ with $a(x) = \sqrt{2 \log x}$, $b(x) = 2 \log x + \tfrac12 \log\log x - \tfrac12 \log \pi$ and $x$ solved from $\exp(-\exp(-x)) = 1 - \alpha$. The authors note that these asymptotic values are "bound to be inaccurate due to the slow convergence to the Extreme Value distribution... leading to low power", and propose a finite-sample correction (eq. 3.7–3.8) that requires solving an implicit equation for $c$ with a tuning parameter $h_m$ (recommended $h_m = \sqrt{\log m}$).
-- At $\gamma = 0$, the limiting probabilities of Theorems 3.1 and 3.3 reduce to $P\{\sup_{0 < u \le 1} |W(u)| < c_{\alpha,0}\}$, the classical sup-norm distribution behind the two-sided Kolmogorov–Smirnov statistic, which has a closed-form alternating series and can be inverted with `uniroot()`. The general case $\gamma \in (0, 1/2)$ has no such form, and the paper obtains its critical values "by simulation".
-- The normalising constant $\mathfrak s^2$ of the boundary (eq. 2.6) is defined by a case split on the Lyapunov-type exponent $E[\log |\beta_0 + \varepsilon_{0,1}|]$. For a plain unit root ($\beta_0 = 1$, i.i.d. innovations) the exponent is negative (the paper's Case III gives $-0.007$, "the STUR model"), and then $\mathfrak s^2 = a_1\sigma_1^2 + a_2\sigma_2^2$ with $a_1 = E[(\bar y_0^2/(1 + \bar y_0^2))^2]$ and $a_2 = E[(\bar y_0/(1 + \bar y_0^2))^2]$, expectations over the stationary distribution of the RCA(1) process, which has no general closed form. The Monte Carlo of the paper computes critical values from the true DGP parameters (Theorems 3.2/3.6), and the paper gives no estimator that works on data with unknown parameters. A usable implementation needs such an estimator.
-
-## Remaining items
-
-- A closed-form false-alarm-versus-horizon boundary for the wild-bootstrap route of `monitor()`, which still recalibrates by simulation.
-- A non-bootstrap (asymptotic or Monte Carlo) training critical value for `monitor()`, which `radf_mc_cv()` could supply.
-- The Page-CUSUM family of Horváth & Trapani.

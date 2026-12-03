@@ -126,7 +126,7 @@
     "detail": ""
   },
   {
-    "item": "SV-ADF asymmetric-threshold dating (Sarkar & Wells 2026, preprint)",
+    "item": "SV-ADF asymmetric-threshold dating (Sarkar & Wells 2026)",
     "family": "volatility-robustness",
     "fn": "svadf",
     "check": "badf reuse bit-for-bit + threshold-formula exact match + Monte Carlo dating accuracy/false-alarm rate",
@@ -174,10 +174,10 @@
     "item": "Reverse-regression recovery dating (Phillips & Shi 2014)",
     "family": "dating-and-root-inference",
     "fn": "radf_recovery",
-    "check": "structural invariant + Monte Carlo bias/false-detection rate",
-    "kind": "caveat",
-    "verdict": "caveat",
-    "detail": "the recovery date f_r behaves well. The crisis-origination date f_c and the false-detection rate under the null are noisier."
+    "check": "structural invariant + Monte Carlo bias/false-detection rate + min_duration",
+    "kind": "clean",
+    "verdict": "clean since 2026-12-03",
+    "detail": "the reverse-GSADF gate gives 4.5% false detection (29% without it, the same as the forward pointwise boundary). With the literal rule (min_duration = 0) f_c is 13 observations late; min_duration = psy_ds(n) cuts its mean absolute error from 18.8 to 7.6."
   },
   {
     "item": "Quantile-based global test (Wu, Shi & Wu 2025)",
@@ -212,8 +212,8 @@
     "fn": "monitor_quantile",
     "check": "formula-exact vs. brute-force quantreg::rq() on the same resample + burn-in invariance + Monte Carlo size against the asymptotic and the exact finite-sample boundary (radf_qpwy_bootstrap_validation.R) + Epanechnikov-kernel check (radf_qpwy_kernel_check.R)",
     "kind": "clean",
-    "verdict": "clean, with one limit",
-    "detail": "QPSY with t3 innovations at tau = 0.9 is still oversized (10% at n = 60, 99 replicates)"
+    "verdict": "clean. The one oversized row, QPSY with t3 innovations at tau = 0.9 and n = 60",
+    "detail": "10% with 99 replicates), is 6.2% with 499 replicates, close to the default nrep = 500, against 4.4% for the exact boundary on the same 160 series (radf_qpwy_bootstrap_b499_check.R"
   },
   {
     "item": "SSR/BIC dating, HLS route (Harvey, Leybourne & Sollis 2017)",
