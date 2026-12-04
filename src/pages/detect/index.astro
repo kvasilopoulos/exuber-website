@@ -1,13 +1,14 @@
 ---
 import CodeTabs from "../../components/CodeTabs.astro";
+import HomeChart from "../../components/HomeChart.astro";
+import chart from "../../data/home-chart.json";
 import { examples } from "../../data/suite";
 import FamilyLayout from "../../layouts/FamilyLayout.astro";
 
-const outputs = [
-  { fn: "summary()", topic: "summary.radf_obj", body: "reports, for each series and statistic (ADF, SADF, GSADF), whether the null hypothesis of a unit root is rejected at 90, 95 and 99%." },
-  { fn: "autoplot()", topic: "autoplot.radf_obj", body: "plots the BSADF sequence against its critical value and shades the explosive spans." },
-  { fn: "datestamp()", topic: "datestamp", body: "returns one Start / Peak / End / Duration row for each detected episode." },
-];
+// The example is the one scripts/home_chart.R runs, so every number below is
+// the real output of the R code in the first tab.
+const gsadf = chart.summary.find((s) => s.stat === "gsadf")!;
+const ep = chart.episodes[0];
 
 const headings = [
   { depth: 2, slug: "first-run", text: "A first run" },
@@ -18,10 +19,10 @@ const headings = [
 const nextSteps = [
   { text: "What ADF, SADF, GSADF and BSADF test, and how the recursion works.", label: "Methodology", href: "/detect/methodology" },
   { text: "The two settings of radf() and where the critical values come from.", label: "Critical values", href: "/critical-values" },
-  { text: "When the test rejects: date the episodes and estimate how fast they grow.", label: "Date", href: "/date" },
+  { text: "When the test rejects, date the episodes and estimate how fast they grow.", label: "Date", href: "/date" },
   { text: "Turn the result into a data frame, or into a plot of your own.", label: "Results", href: "/results" },
 ];
-const link = "text-ink underline decoration-border underline-offset-4 hover:decoration-explosive";
+const link = "text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive";
 ---
 
 <FamilyLayout
@@ -32,29 +33,86 @@ const link = "text-ink underline decoration-border underline-offset-4 hover:deco
 >
   <section id="first-run" class="scroll-mt-24">
     <h2 class="font-display text-2xl text-ink">A first run</h2>
-    <p class="mt-4 mb-6 max-w-2xl text-sm leading-relaxed text-muted">
-      The example tests a series, calibrates the critical values and date-stamps the result. The
-      R and Python versions differ only in spelling. In Python the data can be a numpy array, a
-      one-dimensional sequence, or anything with a <code class="text-ink">.to_numpy()</code> method
-      (such as a pandas or polars column). To install either package, see <a href="/start#install" class={link}>Get started</a>.
-    </p>
+    <div class="prose mt-4 mb-6">
+      <p>
+        A series is explosive when it grows faster than a random walk would allow, so that each
+        value builds on the last by a factor above one. That is the statistical signature of a
+        bubble. The example below simulates 120 observations with one bubble, tests them, and
+        dates the episode it finds.
+      </p>
+      <p>
+        The R and Python versions differ only in spelling. In Python the data can be a numpy
+        array, a one-dimensional sequence, or anything with a <code>.to_numpy()</code> method
+        (such as a pandas or polars column). To install either package, see <a href="/start#install">Get started</a>.
+      </p>
+    </div>
     <CodeTabs tabs={examples} />
   </section>
 
   <section id="reading-the-output" class="scroll-mt-24 mt-14 border-t border-border pt-14">
     <h2 class="font-display text-2xl text-ink">Reading the output</h2>
-    <ul class="mt-6 max-w-2xl space-y-3 text-sm leading-relaxed text-muted">
-      {outputs.map((o) => (
-        <li><a href={`/reference/${o.topic}`} class={link}><code class="text-ink">{o.fn}</code></a>: {o.body}</li>
-      ))}
-    </ul>
+    <p class="prose mt-4">
+      This is what the R code prints, run with exuber {chart.exuber}. Python draws its shocks
+      from numpy, so its series and numbers differ, but it reads the same way.
+    </p>
+
+    <h3 class="mt-10 font-display text-lg text-ink">
+      <a href="/reference/summary.radf_obj" class={link}><code>summary()</code></a>: is there a bubble?
+    </h3>
+    <pre class="output mt-4">{chart.printed.summary.trim()}</pre>
+    <div class="prose mt-4">
+      <p>
+        Each row compares one statistic with its critical values, the thresholds it must exceed
+        for us to reject a unit root at the 10, 5 and 1% levels. GSADF is {gsadf.tstat.toFixed(2)},
+        well above the 99% critical value of {gsadf.cv99.toFixed(2)}, so we reject the null of a
+        unit root in favour of at least one explosive episode. ADF tests the whole sample at once
+        and misses a bubble that collapses before the end, which is why it does not reject here.
+      </p>
+    </div>
+
+    <h3 class="mt-10 font-display text-lg text-ink">
+      <a href="/reference/autoplot.radf_obj" class={link}><code>autoplot()</code></a>: where is it?
+    </h3>
+    <figure class="mt-4">
+      <HomeChart W={720} H={360} class="hidden sm:block" />
+      <HomeChart W={480} H={300} class="sm:hidden" />
+      <figcaption class="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-muted">
+        The series (top) and its BSADF sequence (bottom, <span class="text-explosive">vermilion</span>)
+        against the 95% critical value (<span class="text-threshold">dashed slate</span>). The shaded span is
+        the episode. In R, <code class="text-ink">autoplot()</code> draws the bottom panel as a ggplot.
+      </figcaption>
+    </figure>
+    <div class="prose mt-6">
+      <p>
+        BSADF is the largest ADF statistic over all windows that end at a given date, so it uses
+        only the data up to that date. While it sits below the critical value the series behaves
+        like a random walk. It crosses at observation {ep.start}, climbs while prices accelerate,
+        and falls back below once the bubble collapses.
+      </p>
+    </div>
+
+    <h3 class="mt-10 font-display text-lg text-ink">
+      <a href="/reference/datestamp" class={link}><code>datestamp()</code></a>: when did it start and end?
+    </h3>
+    <pre class="output mt-4">{chart.printed.datestamp.trim()}</pre>
+    <div class="prose mt-4">
+      <p>
+        One row per episode. The statistic first exceeds its critical value at observation
+        {ep.start}, reaches its highest value at {ep.peak} and is back below at {ep.end}, so the
+        episode lasts {ep.duration} observations. A positive signal means the series rose
+        explosively (a negative one would be an explosive fall), and <code>Ongoing</code> is
+        <code>FALSE</code> because the episode ended before the sample did.
+        <code>min_duration = {chart.call.min_duration}</code> drops crossings shorter than
+        {chart.call.min_duration} observations, which are more often noise than bubbles.
+      </p>
+    </div>
   </section>
 
   <section id="next" class="scroll-mt-24 mt-14 border-t border-border pt-14">
     <h2 class="font-display text-2xl text-ink">Where to go next</h2>
-    <ul class="mt-6 max-w-2xl space-y-3 text-sm leading-relaxed text-muted">
+    <ul class="prose mt-6">
       {nextSteps.map((s) => (
-        <li>{s.text} <a href={s.href} class={link}>{s.label}</a>.</li>
+        <li>{s.text} <a href={s.href}>{s.label}</a>.</li>
       ))}
     </ul>
   </section>

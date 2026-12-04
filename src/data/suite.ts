@@ -33,25 +33,30 @@ export const examples = [
     lang: "r",
     code: `library(exuber)
 
-rsim <- radf(sim_data)               # adf, badf, sadf, gsadf, bsadf, ...
-cv <- radf_mc_cv(n = NROW(sim_data)) # simulated 90/95/99% thresholds
+# A simulated series of 120 observations with one bubble
+y <- sim_psy1(n = 120, seed = 7)
 
-summary(rsim, cv)   # rejects/does not reject H0 per series, per statistic
-autoplot(rsim, cv)  # bsadf vs. its threshold, explosive spans shaded
-datestamp(rsim, cv) # a Start/End/Duration row per detected episode`,
+rsim <- radf(y)                      # ADF, SADF, GSADF and the BSADF sequence
+cv <- radf_mc_cv(n = 120, seed = 1)  # simulated 90, 95 and 99% critical values
+
+summary(rsim, cv)                      # does each statistic beat its critical value?
+autoplot(rsim, cv)                     # BSADF against its critical value over time
+datestamp(rsim, cv, min_duration = 5)  # start and end of each explosive episode`,
   },
   {
     label: "Python",
     lang: "python",
-    code: `import numpy as np
-import exuber
+    code: `import exuber
+from exuber.sim import sim_psy1
 
-data = np.cumsum(np.random.randn(200))
-result = exuber.radf(data)          # RadfResult: .adf .badf .sadf .gsadf .bsadf
-cv = exuber.radf_mc_cv(n=len(data)) # RadfCv: simulated 90/95/99% thresholds
+# numpy draws the shocks, so the series differs from R's with the same seed
+y = sim_psy1(n=120, seed=7)
 
-result.adf, result.sadf, result.gsadf
-exuber.datestamp(result, cv)  # list[Episode]: one per detected explosive span`,
+rsim = exuber.radf(y)                  # RadfResult: .adf .sadf .gsadf .bsadf
+cv = exuber.radf_mc_cv(n=120, seed=1)  # simulated 90, 95 and 99% critical values
+
+exuber.summary(rsim, cv)                    # one DataFrame per series
+exuber.datestamp(rsim, cv, min_duration=5)  # episodes, as 0-based positions`,
   },
   {
     label: "C++",
@@ -60,7 +65,7 @@ exuber.datestamp(result, cv)  # list[Episode]: one per detected explosive span`,
 
 arma::vec y = arma::cumsum(arma::randn(200));
 auto result = exubercore::radf(y, /* min_win = */ 20);
-// arma::vec: badf, then adf, sadf, gsadf, then the bsadf sequence --
-// see the reference entry for the exact layout and offsets.`,
+// arma::vec: badf, then adf, sadf, gsadf, then the bsadf sequence.
+// The reference entry gives the exact layout and offsets.`,
   },
 ];
