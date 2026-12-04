@@ -2,6 +2,7 @@
 // Get started: install, a pointer to the first test, which page answers which
 // question, and how every family page is laid out.
 import { Code } from "astro:components";
+import { panelTheme } from "../shiki-theme.mjs";
 import DocsLayout from "../layouts/DocsLayout.astro";
 import { menuGroups } from "../families";
 
@@ -51,7 +52,7 @@ const headings = [
   { depth: 2, slug: "page-layout", text: "How each page is laid out" },
 ];
 
-const link = "text-ink underline decoration-border underline-offset-4 hover:decoration-explosive";
+const link = "text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive";
 ---
 
 <DocsLayout
@@ -65,9 +66,9 @@ const link = "text-ink underline decoration-border underline-offset-4 hover:deco
     <div class="mt-6 space-y-8">
       {install.map((i) => (
         <div>
-          <p class="text-sm text-muted">{i.label}</p>
-          <div class="mt-2 text-[13px]"><Code theme="github-light" code={i.code} lang={i.lang as "r" | "sh"} /></div>
-          <p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted">{i.note}</p>
+          <h3 class="text-base font-medium text-ink">{i.label}</h3>
+          <div class="mt-2 text-[13px]"><Code theme={panelTheme} code={i.code} lang={i.lang as "r" | "sh"} /></div>
+          <p class="mt-2 max-w-[60ch] text-[15px] leading-relaxed text-muted">{i.note}</p>
         </div>
       ))}
     </div>
@@ -75,16 +76,16 @@ const link = "text-ink underline decoration-border underline-offset-4 hover:deco
 
   <section id="first-test" class="scroll-mt-24 mt-14 border-t border-border pt-14">
     <h2 class="font-display text-2xl text-ink">Your first test</h2>
-    <p class="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
+    <p class="prose mt-4">
       Most work starts with one question: does the series contain an explosive episode, a stretch
       in which it grows faster than a random walk would allow? <a href="/detect" class={link}>Detect</a> answers
-      it with <code class="text-ink">radf()</code> in three calls, in R or Python, and shows how to read the result.
+      it with <code>radf()</code> in three calls, in R or Python, and shows how to read the result.
     </p>
   </section>
 
   <section id="which-method" class="scroll-mt-24 mt-14 border-t border-border pt-14">
     <h2 class="font-display text-2xl text-ink">Which method do I need?</h2>
-    <p class="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
+    <p class="prose mt-4">
       Each method family answers one question about your data. The workflow pages cover what
       applies to all of them.
     </p>
@@ -113,15 +114,15 @@ const link = "text-ink underline decoration-border underline-offset-4 hover:deco
 
   <section id="page-layout" class="scroll-mt-24 mt-14 border-t border-border pt-14">
     <h2 class="font-display text-2xl text-ink">How each page is laid out</h2>
-    <p class="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
+    <p class="prose mt-4">
       Every family page uses the same tabs, in the same order, and shows only the ones it has.
     </p>
-    <ul class="mt-6 max-w-2xl space-y-3 text-sm leading-relaxed text-muted">
+    <ul class="prose mt-6">
       {tabs.map((t) => (
-        <li><span class="font-medium text-ink">{t.name}</span> {t.body}</li>
+        <li><strong>{t.name}</strong> {t.body}</li>
       ))}
     </ul>
-    <p class="mt-6 max-w-2xl text-sm leading-relaxed text-muted">
+    <p class="prose mt-6">
       The <a href="/reference" class={link}>reference</a> lists every function in one place,
       and the <a href="/replication" class={link}>replication record</a> collects the validation
       notes of all families.

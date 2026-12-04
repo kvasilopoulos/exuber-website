@@ -33,29 +33,25 @@ const headings = [
   headings={headings}
 >
   <section id="parameters" class="scroll-mt-24 flex flex-col gap-10">
-    <div>
-      <p class="text-sm font-medium text-muted">Settings</p>
-      <h2 class="mt-4 font-display text-2xl text-ink">Two parameters: minw and lag.</h2>
-    </div>
+    <h2 class="font-display text-2xl text-ink">Two parameters: minw and lag.</h2>
     {params.map((p) => (
       <article class="grid gap-2 sm:grid-cols-[140px_1fr] sm:gap-6">
         <div>
           <code class="font-mono text-base text-ink">{p.name}</code>
-          <p class="mt-1 text-sm text-muted">default: {p.default}</p>
+          <p class="mt-1 text-[15px] text-muted">default: {p.default}</p>
         </div>
-        <p class="text-sm leading-relaxed text-muted">{p.body}</p>
+        <p class="prose">{p.body}</p>
       </article>
     ))}
-    <p class="text-sm leading-relaxed text-muted">
-      Both are arguments to <a href="/reference/radf" class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive"><code class="text-ink">radf()</code></a>.
+    <p class="prose">
+      Both are arguments to <a href="/reference/radf" class="text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive"><code class="text-ink">radf()</code></a>.
       Its reference entry describes the return value and gives worked examples.
     </p>
   </section>
 
   <section id="which-critical-values" class="scroll-mt-24 border-t border-border pt-14 mt-14">
-    <p class="text-sm font-medium text-muted">The other choice</p>
-    <h2 class="mt-4 font-display text-2xl text-ink">Which critical values to read against.</h2>
-    <p class="mt-6 max-w-xl text-sm leading-relaxed text-muted">
+    <h2 class="font-display text-2xl text-ink">Which critical values to read against.</h2>
+    <p class="prose mt-6">
       The statistic from <code class="text-ink">radf()</code> needs a critical value before it
       can be interpreted. There are three ways to get one. They are listed in order of
       increasing computing cost, and each matches your data more closely than the last:
@@ -63,31 +59,33 @@ const headings = [
 
     <div class="mt-8 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
       <div class="flex flex-col gap-2 bg-panel p-6">
-        <span class="text-sm text-muted">Precomputed (default)</span>
-        <p class="text-sm leading-relaxed text-muted">Monte Carlo tables simulated once for every T up to 4,000 and lags 0–4. They are fetched on first use and cached. You get these when you pass no <code class="text-ink">cv</code>.</p>
+        <h3 class="text-base font-medium text-ink">Precomputed (default)</h3>
+        <p class="text-[15px] leading-relaxed text-ink">Monte Carlo tables simulated once for every T up to 4,000 and lags 0–4. They are fetched on first use and cached. You get these when you pass no <code>cv</code>.</p>
+        <p class="pt-1 text-[15px] leading-relaxed text-muted">Use them for a first look at any series up to 4,000 observations.</p>
       </div>
       <div class="flex flex-col gap-2 bg-panel p-6">
-        <span class="text-sm text-muted">Monte Carlo</span>
-        <p class="text-sm leading-relaxed text-muted">Simulated under the null (a random walk) for your exact T and <code class="text-ink">minw</code>. This assumes homoskedastic Gaussian innovations. See <a href="/reference/radf_mc_cv" class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive"><code class="text-ink">radf_mc_cv()</code></a>.</p>
+        <h3 class="text-base font-medium text-ink">Monte Carlo</h3>
+        <p class="text-[15px] leading-relaxed text-ink">Simulated under the null (a random walk) for your exact T and <code>minw</code>. This assumes homoskedastic Gaussian innovations. See <a href="/reference/radf_mc_cv" class="text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive"><code>radf_mc_cv()</code></a>.</p>
+        <p class="pt-1 text-[15px] leading-relaxed text-muted">Use it for a longer series or a non-default <code>minw</code>, or to set the seed and the number of replications yourself.</p>
       </div>
       <div class="flex flex-col gap-2 bg-panel p-6">
-        <span class="text-sm text-muted">Bootstrap</span>
-        <p class="text-sm leading-relaxed text-muted">Built from your own data, so it reproduces any heteroskedasticity or autocorrelation the data contain. The wild bootstrap (<a href="/reference/radf_wb_cv" class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive"><code class="text-ink">radf_wb_cv()</code></a>, <a href="/reference/radf_wb_ps_cv" class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive"><code class="text-ink">radf_wb_ps_cv()</code></a>) and the sieve bootstrap (<a href="/reference/radf_sb_cv" class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive"><code class="text-ink">radf_sb_cv()</code></a>, for panels) are both available.</p>
+        <h3 class="text-base font-medium text-ink">Bootstrap</h3>
+        <p class="text-[15px] leading-relaxed text-ink">Built from your own data, so it reproduces any heteroskedasticity or autocorrelation the data contain. The wild bootstrap (<a href="/reference/radf_wb_cv" class="text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive"><code>radf_wb_cv()</code></a>, <a href="/reference/radf_wb_ps_cv" class="text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive"><code>radf_wb_ps_cv()</code></a>) and the sieve bootstrap (<a href="/reference/radf_sb_cv" class="text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive"><code>radf_sb_cv()</code></a>, for panels) are both available.</p>
+        <p class="pt-1 text-[15px] leading-relaxed text-muted">Use it when the variance of your series changes over time, which makes the other two over-reject.</p>
       </div>
     </div>
   </section>
 
   <section id="monte-carlo" class="scroll-mt-24 border-t border-border pt-14 mt-14">
-    <p class="text-sm font-medium text-muted">Monte Carlo</p>
-    <h2 class="mt-4 font-display text-2xl text-ink">Simulate the null directly.</h2>
-    <p class="mt-6 max-w-xl text-sm leading-relaxed text-muted">
+    <h2 class="font-display text-2xl text-ink">Simulate the null directly.</h2>
+    <p class="prose mt-6">
       Draw a pure random walk, <code class="text-ink">cumsum(rnorm(n))</code>, run GSADF on it,
       and repeat. After a few thousand replications, the 90th, 95th and 99th percentiles of the
       simulated distribution are the critical values for that sample size. They are exact for
       that T and <code class="text-ink">minw</code>, but they assume homoskedastic Gaussian
-      innovations, which real series rarely have. See <a href="/reference/radf_mc_cv" class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive"><code class="text-ink">radf_mc_cv()</code></a>.
+      innovations, which real series rarely have. See <a href="/reference/radf_mc_cv" class="text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive"><code class="text-ink">radf_mc_cv()</code></a>.
     </p>
-    <p class="mt-4 max-w-xl text-sm leading-relaxed text-muted">
+    <p class="prose mt-4">
       The default tables were built in this way, with 2,000 seeded replications for every lag
       from 0 to 4 and every sample size up to 4,000. They are served as a lookup, so a typical
       <code class="text-ink">radf()</code> call does not need to simulate anything (see the shared store below).
@@ -95,32 +93,29 @@ const headings = [
   </section>
 
   <section id="wild-bootstrap" class="scroll-mt-24 border-t border-border pt-14 mt-14">
-    <p class="text-sm font-medium text-muted">Wild bootstrap</p>
-    <h2 class="mt-4 font-display text-2xl text-ink">Simulate the null from your data.</h2>
-    <p class="mt-6 max-w-xl text-sm leading-relaxed text-muted">
+    <h2 class="font-display text-2xl text-ink">Simulate the null from your data.</h2>
+    <p class="prose mt-6">
       Instead of drawing fresh Gaussian noise, fit the null model to the actual series, take its
       residuals, and resample them with random ± sign weights in each replication. Any
       heteroskedasticity in the data, such as volatility clustering, a variance break or fat
       tails, carries over into the simulated critical value instead of being assumed away.
       The method costs more, and its critical values apply to one dataset and cannot be reused
-      for other series. See <a href="/reference/radf_wb_cv" class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive"><code class="text-ink">radf_wb_cv()</code></a>.
+      for other series. See <a href="/reference/radf_wb_cv" class="text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive"><code class="text-ink">radf_wb_cv()</code></a>.
     </p>
   </section>
 
   <section id="other-bootstraps" class="scroll-mt-24 border-t border-border pt-14 mt-14">
-    <p class="text-sm font-medium text-muted">Variants</p>
-    <h2 class="mt-4 font-display text-2xl text-ink">Other bootstraps, for other problems.</h2>
-    <ul class="mt-6 max-w-xl space-y-4 text-sm leading-relaxed text-muted">
+    <h2 class="font-display text-2xl text-ink">Other bootstraps, for other problems.</h2>
+    <ul class="prose mt-6">
       <li><strong class="font-medium text-ink">Skewed innovations.</strong> <code class="text-ink">radf_wb_cv(dist_skew = TRUE)</code> draws Hafner's (2020) right-skewed multiplier weights. Use it for series whose returns are strongly right-skewed, such as the cryptocurrencies in the paper's own application.</li>
-      <li><strong class="font-medium text-ink">Phillips–Shi wild bootstrap.</strong> Fits a null autoregression (lag fixed or chosen by AIC/BIC), resamples its residuals, and simulates a sample of the chosen length. It allows for non-stationary volatility, and real-time <code class="text-ink">monitor()</code> uses it for the training window. See <a href="/reference/radf_wb_ps_cv" class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive"><code class="text-ink">radf_wb_ps_cv()</code></a>.</li>
-      <li><strong class="font-medium text-ink">Sieve bootstrap.</strong> Fits an autoregression to each series and resamples its residuals, which preserves serial correlation. It gives critical values for the panel statistic. The lag is fixed or chosen by AIC/BIC (Pedersen &amp; Schütte, 2020). See <a href="/reference/radf_sb_cv" class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive"><code class="text-ink">radf_sb_cv()</code></a>.</li>
+      <li><strong class="font-medium text-ink">Phillips–Shi wild bootstrap.</strong> Fits a null autoregression (lag fixed or chosen by AIC/BIC), resamples its residuals, and simulates a sample of the chosen length. It allows for non-stationary volatility, and real-time <code class="text-ink">monitor()</code> uses it for the training window. See <a href="/reference/radf_wb_ps_cv" class="text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive"><code class="text-ink">radf_wb_ps_cv()</code></a>.</li>
+      <li><strong class="font-medium text-ink">Sieve bootstrap.</strong> Fits an autoregression to each series and resamples its residuals, which preserves serial correlation. It gives critical values for the panel statistic. The lag is fixed or chosen by AIC/BIC (Pedersen &amp; Schütte, 2020). See <a href="/reference/radf_sb_cv" class="text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive"><code class="text-ink">radf_sb_cv()</code></a>.</li>
     </ul>
   </section>
 
   <section id="shared-store" class="scroll-mt-24 border-t border-border pt-14 mt-14">
-    <p class="text-sm font-medium text-muted">Shared store</p>
-    <h2 class="mt-4 font-display text-2xl text-ink">One table, served rather than bundled.</h2>
-    <p class="mt-6 max-w-xl text-sm leading-relaxed text-muted">
+    <h2 class="font-display text-2xl text-ink">One table, served rather than bundled.</h2>
+    <p class="prose mt-6">
       <code class="text-ink">exuber</code> and <code class="text-ink">pyexuber</code>
       read the same precomputed tables from a small read-only store. It holds one object for
       each (<code class="text-ink">lag</code>, <code class="text-ink">n</code>) pair, simulated
@@ -129,27 +124,27 @@ const headings = [
       <code class="text-ink">autoplot()</code> is called without an explicit <code class="text-ink">cv</code>. In Python
       the call is <code class="text-ink">exuber.radf_crit(n, lag)</code>.
     </p>
-    <p class="mt-4 max-w-xl text-sm leading-relaxed text-muted">
+    <p class="prose mt-4">
       The store covers <code class="text-ink">lag</code> 0 through 4 and every sample size from the
       smallest the PSY window allows up to <code class="text-ink">n = 4,000</code>. For larger
       samples, compute your own with <code class="text-ink">radf_mc_cv()</code> or
       <code class="text-ink">radf_wb_cv()</code>.
     </p>
-    <span class="mt-6 inline-block rounded-full border border-border px-3 py-1 text-sm text-muted">
-      shared critical-value store, live
-    </span>
+    <p class="prose mt-4">
+      How the tables were simulated, and the format they are stored in, is described in the
+      <a href="https://github.com/kvasilopoulos/exubercrit">exubercrit repository</a>.
+    </p>
   </section>
 
   <section id="panel-statistics" class="scroll-mt-24 border-t border-border pt-14 mt-14">
-    <p class="text-sm font-medium text-muted">Multiple series</p>
-    <h2 class="mt-4 font-display text-2xl text-ink">Panel statistics come at no extra cost.</h2>
-    <p class="mt-6 max-w-xl text-sm leading-relaxed text-muted">
+    <h2 class="font-display text-2xl text-ink">Panel statistics come at no extra cost.</h2>
+    <p class="prose mt-6">
       There is no separate panel setting. If you pass <code class="text-ink">radf()</code> a matrix or
       data frame with more than one column, it computes the univariate statistics for every
       series in one pass. It also returns <code class="text-ink">bsadf_panel</code> and
       <code class="text-ink">gsadf_panel</code>, the cross-sectional average and its supremum,
       at almost no extra cost. The panel statistic is tested against the panel critical values
-      from the sieve bootstrap (<a href="/reference/radf_sb_cv" class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive"><code class="text-ink">radf_sb_cv()</code></a>).
+      from the sieve bootstrap (<a href="/reference/radf_sb_cv" class="text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive"><code class="text-ink">radf_sb_cv()</code></a>).
     </p>
   </section>
 </FamilyLayout>

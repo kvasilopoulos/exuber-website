@@ -58,20 +58,19 @@ const headings = [
         </div>
         <div>
           <h2 class="font-display text-2xl text-ink">{t.name}</h2>
-          <p class="mt-1 text-sm text-muted">{t.window}</p>
+          <p class="mt-1 text-[15px] text-muted">{t.window}</p>
           <div class="mt-4 overflow-x-auto rounded border border-border bg-panel px-4 py-3 text-ink">
             <Math tex={t.tex} display />
           </div>
-          <p class="mt-4 text-sm leading-relaxed text-muted">{t.body}</p>
+          <p class="prose mt-4">{t.body}</p>
         </div>
       </article>
     ))}
   </section>
 
   <section id="the-recursive-window" class="scroll-mt-24 border-t border-border pt-14 mt-14">
-    <p class="text-sm font-medium text-muted">The recursive window</p>
-    <h2 class="mt-4 font-display text-3xl text-ink">Where r₁ and r₂ live.</h2>
-    <p class="mt-6 max-w-xl text-sm leading-relaxed text-muted">
+    <h2 class="font-display text-3xl text-ink">Where r₁ and r₂ live.</h2>
+    <p class="prose mt-6">
       r₀ is the minimum window fraction. If the window is shorter than this, the ADF regression has
       little power. Every valid GSADF window is a point in the shaded region below, with an end r₂ no
       earlier than r₀ and a start r₁ no later than r₂ − r₀. The dashed slice contains the windows
@@ -103,9 +102,8 @@ const headings = [
   </section>
 
   <section id="date-stamping" class="scroll-mt-24 border-t border-border pt-14 mt-14">
-    <p class="text-sm font-medium text-muted">Date-stamping</p>
-    <h2 class="mt-4 font-display text-3xl text-ink">From a statistic to a calendar date.</h2>
-    <p class="mt-6 max-w-xl text-sm leading-relaxed text-muted">
+    <h2 class="font-display text-3xl text-ink">From a statistic to a calendar date.</h2>
+    <p class="prose mt-6">
       Plot BSADF(r₂) against its critical value (which is specific to each r₂) over the whole
       sample, and the crossings give the bubble dates. Origination is the first r₂ at which the
       statistic rises above the critical value, and termination is the first later r₂ at which it
@@ -113,15 +111,15 @@ const headings = [
       <Math tex={String.raw`\delta \log(T)/T`} /> of the sample before it counts, so a one-period
       spike above the line is not mistaken for a bubble.
     </p>
-    <p class="mt-6 max-w-xl text-sm leading-relaxed text-muted">
+    <p class="prose mt-6">
       Threshold crossings are only one way to date an episode. exuber also provides break-point
       estimators that date origination and collapse more precisely (Harvey, Leybourne &amp; Sollis;
       Harvey, Leybourne &amp; Whitehouse; Pang, Du &amp; Chong; Kejriwal, Nguyen &amp; Perron),
       confidence intervals for the explosive root itself, and recovery dating. These are described
-      under <a href="/date/replication" class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive">dating and root inference</a>.
+      under <a href="/date/replication" class="text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive">dating and root inference</a>.
     </p>
-    <p class="mt-6 max-w-xl text-sm leading-relaxed text-muted">
-      Next, read about <a href="/critical-values"class="text-ink underline decoration-border underline-offset-4 hover:decoration-explosive">the two settings and where the critical values come from</a>.
+    <p class="prose mt-6">
+      Next, read about <a href="/critical-values" class="text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive">the two settings and where the critical values come from</a>.
     </p>
   </section>
 </FamilyLayout>

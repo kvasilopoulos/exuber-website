@@ -88,6 +88,30 @@ body {
   .grid {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* No orphaned last word in running text, and headings broken into lines of
+     similar length. */
+  p,
+  li,
+  figcaption {
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  /* JetBrains Mono draws `<-` as an arrow and `!=` as one glyph. In code a
+     reader copies, every character should look like the one they type. */
+  code,
+  kbd,
+  pre,
+  samp,
+  .font-mono {
+    font-variant-ligatures: none;
+  }
 }
 
 /* ---- long-form markdown ---------------------------------------------------
@@ -101,6 +125,14 @@ body {
   max-width: 70ch;
   /* long `code` spans and URLs in the notes would otherwise push phones sideways */
   overflow-wrap: anywhere;
+}
+
+/* 70ch of Schibsted Grotesk holds about 92 characters. Running text is held
+   to 60ch (about 78) for an easier return to the next line; code blocks and
+   tables keep the full width. */
+.prose > :is(p, ul, ol, dl, blockquote),
+:is(p, ul, ol, dl).prose {
+  max-width: 60ch;
 }
 
 .prose > * + * {
@@ -160,7 +192,9 @@ body {
 .prose a {
   color: var(--color-ink);
   text-decoration: underline;
-  text-decoration-color: var(--color-border);
+  /* The underline is what marks a link in ink-coloured text, so it needs to be
+     visible: the muted grey at 70% clears 3:1 on white, the border colour does not. */
+  text-decoration-color: color-mix(in srgb, var(--color-muted) 70%, transparent);
   text-underline-offset: 3px;
   transition: text-decoration-color 0.15s;
 }
@@ -188,13 +222,25 @@ body {
 }
 
 .prose li::marker {
-  color: var(--color-border);
+  color: var(--color-muted);
 }
 
 .prose li + li,
 .prose li > ul,
 .prose li > ol {
   margin-top: 0.4em;
+}
+
+.prose dt {
+  font-weight: 500;
+}
+
+.prose dd {
+  margin: 0.3em 0 0;
+}
+
+.prose dd + dt {
+  margin-top: 1.25em;
 }
 
 .prose blockquote {
@@ -237,6 +283,13 @@ body {
   vertical-align: top;
 }
 
+/* The table scrolls sideways, so a function name in a cell stays on one line
+   instead of breaking mid-name (dating_h / ls()). */
+.prose td code {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
 .prose th {
   border-bottom-color: var(--color-ink);
   color: var(--color-muted);
@@ -260,6 +313,19 @@ pre.astro-code {
 
 pre.astro-code code {
   font-family: var(--font-mono);
+}
+
+/* Console output printed by an example (the Detect and Date guides). Framed on
+   white so it reads as the answer to the code block above it. */
+.output {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 0.9rem 1.1rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--color-ink);
 }
 
 .code-block {

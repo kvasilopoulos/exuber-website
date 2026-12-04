@@ -50,7 +50,7 @@ const next: Step | undefined =
   at >= 0 && f.guide[at + 1] ? { ...f.guide[at + 1], note: "Next page" } : asStep(families[i + 1], "Next");
 
 const title = tab === "guide" || tab === "methodology" ? (pageTitle ?? f.label) : `${f.label}: ${tabs.find((t) => t.id === tab)!.label}`;
-const railLink = "text-ink underline decoration-border underline-offset-4 hover:decoration-explosive";
+const railLink = "text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive";
 ---
 
 <Base title={`${title} | exuber`} description={description ?? f.blurb}>
@@ -206,7 +206,7 @@ const railLink = "text-ink underline decoration-border underline-offset-4 hover:
       }
       {
         f.replication && tab !== "replication" && (
-          <p class="border-l-2 border-explosive pl-4 text-muted">
+          <p class="border-t border-border pt-4 text-muted">
             The <a href={`/${f.slug}/replication`} class={railLink}>replication note</a> sets
             the source papers' numbers beside ours, with the scripts that produce them.
           </p>
