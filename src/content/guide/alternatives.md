@@ -2,7 +2,7 @@
 title: "Alternative paradigms"
 blurb: "Tests built on different ideas from the recursive ADF: locally best invariant, stochastic-coefficient and quantile tests."
 group: "Beyond PSY"
-order: 5
+order: 7
 family: "alternative-paradigms"
 ---
 <div class="lang-tabs">

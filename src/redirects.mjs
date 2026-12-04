@@ -12,6 +12,11 @@ export const redirects = {
   "/guide/results": "/results",
   "/guide/plotting": "/plotting",
   "/guide/dating": "/date",
+  // Not old URLs: sync_guide.py links a vignette to /guide/<page id>, and these
+  // map the Date guide's later pages (split out 2026-12) to their routes.
+  "/guide/dating-methods": "/date/estimators",
+  "/guide/root-inference": "/date/root-inference",
+  "/guide/experimental": "/date/experimental",
   "/guide/volatility-robustness": "/volatility",
   "/guide/monitoring": "/monitor",
   "/guide/multivariate": "/panel",

@@ -2,7 +2,7 @@
 title: "Multivariate bubble tests"
 blurb: "Test whether two series bubble together, and whether a bubble in one spills into another."
 group: "Beyond PSY"
-order: 4
+order: 6
 family: "multivariate"
 ---
 <div class="lang-tabs">

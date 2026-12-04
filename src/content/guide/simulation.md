@@ -2,7 +2,7 @@
 title: "Simulating bubbles"
 blurb: "Generate bubble data to study size, power and detection delay."
 group: "Beyond PSY"
-order: 6
+order: 8
 family: "simulation-dgps"
 ---
 <div class="lang-tabs">

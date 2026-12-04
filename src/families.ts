@@ -25,7 +25,8 @@ export interface Family {
   section: SectionId;
   question: string;
   blurb: string;
-  /** Guide pages in reading order. The first one is the family's landing page. */
+  /** Guide pages in reading order. The first one is the family's landing page;
+   *  a page with an id is knitted from a vignette, one without is hand-written. */
   guide: { href: string; label: string; id?: string }[];
   /** Page of a Methodology tab, for a family whose theory needs more than the guide. */
   methodology?: string;
@@ -63,7 +64,12 @@ export const families: Family[] = [
     section: "core",
     question: "When did it start, and when did it end?",
     blurb: "Date a bubble you already believe is there, and estimate how fast it grows.",
-    guide: [{ href: "/date", label: "Dating and root inference", id: "dating" }],
+    guide: [
+      { href: "/date", label: "Date with datestamp()" },
+      { href: "/date/estimators", label: "Other estimators", id: "dating-methods" },
+      { href: "/date/root-inference", label: "Root inference", id: "root-inference" },
+      { href: "/date/experimental", label: "Experimental methods", id: "experimental" },
+    ],
     replication: "dating-and-root-inference",
     groups: [
       { title: "Analysis", subtitle: "datestamp()" },

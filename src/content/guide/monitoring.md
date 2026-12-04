@@ -2,7 +2,7 @@
 title: "Real-time monitoring for bubbles"
 blurb: "Watch new observations arrive and raise an alarm the first time a boundary is crossed."
 group: "Beyond PSY"
-order: 3
+order: 5
 family: "monitoring"
 ---
 <div class="lang-tabs">
@@ -20,7 +20,7 @@ from exuber.sim import sim_psy1
 
 ## Monitoring and testing
 
-`radf()`, `datestamp()` and the `dating_*()` family (see [the dating and root inference page](/guide/dating)) all work on a finished sample. They answer the question of whether there was a bubble, and when, after every observation is already in hand. The `monitor_*()` family answers a real-time question instead. We fix a training window `[1, T*]` that we believe is free of exuberance and calibrate a boundary on it. We then watch each new observation `T*+1, T*+2, ...` and raise an alarm the first time the boundary is crossed. All four functions share this `r_star`, alarm and `alarm_date` structure. They differ in the statistic they monitor and in how they calibrate the boundary.
+`radf()`, `datestamp()` and the `dating_*()` family (see [the other dating estimators page](/guide/dating-methods)) all work on a finished sample. They answer the question of whether there was a bubble, and when, after every observation is already in hand. The `monitor_*()` family answers a real-time question instead. We fix a training window `[1, T*]` that we believe is free of exuberance and calibrate a boundary on it. We then watch each new observation `T*+1, T*+2, ...` and raise an alarm the first time the boundary is crossed. All four functions share this `r_star`, alarm and `alarm_date` structure. They differ in the statistic they monitor and in how they calibrate the boundary.
 
 | Function | Statistic monitored | Boundary | Static, full-sample counterpart |
 |---|---|---|---|

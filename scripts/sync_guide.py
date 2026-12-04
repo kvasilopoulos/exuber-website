@@ -34,11 +34,15 @@ PAGES = [
     ("results", "Results and tidying", "How a test result flows through summary(), diagnostics(), datestamp() and tidy(), which functions plug into that pipeline, and what the function names mean.", "Guide", 4, None, ["naming-and-analysis"]),
     ("plotting", "Plotting", "Every result object has an autoplot() method that returns an ordinary ggplot. Change its appearance, or build your own plot from the tidied output.", "Guide", 5, None, ["plotting"]),
     ("volatility-robustness", "Volatility-robustness tests", "What to do when the variance of your series changes over time and the standard critical values over-reject.", "Beyond PSY", 1, "volatility-robustness", ["volatility-robust-radf", "radf-tt"]),
-    ("dating", "Dating and root inference", "Date a bubble you already believe is there, and estimate how fast it grows.", "Beyond PSY", 2, "dating-and-root-inference", ["dating-methods", "root-inference", "experimental-methods"]),
-    ("monitoring", "Real-time monitoring for bubbles", "Watch new observations arrive and raise an alarm the first time a boundary is crossed.", "Beyond PSY", 3, "monitoring", ["monitoring"]),
-    ("multivariate", "Multivariate bubble tests", "Test whether two series bubble together, and whether a bubble in one spills into another.", "Beyond PSY", 4, "multivariate", ["co-explosivity"]),
-    ("alternatives", "Alternative paradigms", "Tests built on different ideas from the recursive ADF: locally best invariant, stochastic-coefficient and quantile tests.", "Beyond PSY", 5, "alternative-paradigms", ["alternative-tests"]),
-    ("simulation", "Simulating bubbles", "Generate bubble data to study size, power and detection delay.", "Beyond PSY", 6, "simulation-dgps", ["simulation"]),
+    # The Date family opens on a hand-written datestamp() page (src/pages/date/);
+    # these three follow it as separate guide pages.
+    ("dating-methods", "Other dating estimators", "Four estimators that fit a regime model to the series and need no critical value. Use them to date a bubble you already believe is there.", "Beyond PSY", 2, "dating-and-root-inference", ["dating-methods"]),
+    ("root-inference", "Root inference", "Estimate how fast a dated bubble grows: the autoregressive root of the episode, its confidence interval and the implied doubling time.", "Beyond PSY", 3, "dating-and-root-inference", ["root-inference"]),
+    ("experimental", "Experimental dating methods", "Two dating methods whose theory is not yet settled: radf_recovery() and datestamp(option = 'svadf').", "Beyond PSY", 4, "dating-and-root-inference", ["experimental-methods"]),
+    ("monitoring", "Real-time monitoring for bubbles", "Watch new observations arrive and raise an alarm the first time a boundary is crossed.", "Beyond PSY", 5, "monitoring", ["monitoring"]),
+    ("multivariate", "Multivariate bubble tests", "Test whether two series bubble together, and whether a bubble in one spills into another.", "Beyond PSY", 6, "multivariate", ["co-explosivity"]),
+    ("alternatives", "Alternative paradigms", "Tests built on different ideas from the recursive ADF: locally best invariant, stochastic-coefficient and quantile tests.", "Beyond PSY", 7, "alternative-paradigms", ["alternative-tests"]),
+    ("simulation", "Simulating bubbles", "Generate bubble data to study size, power and detection delay.", "Beyond PSY", 8, "simulation-dgps", ["simulation"]),
 ]
 
 SLUG_OF = {v: p[0] for p in PAGES for v in p[6]}

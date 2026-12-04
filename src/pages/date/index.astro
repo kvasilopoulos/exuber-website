@@ -1,0 +1,155 @@
+---
+// The Date family's first guide page: datestamp(), the default way to date an
+// episode, on the example the Detect guide runs (scripts/home_chart.R). The
+// other dating estimators, root inference and the experimental methods follow
+// as knitted pages (families.ts).
+import CodeTabs from "../../components/CodeTabs.astro";
+import HomeChart from "../../components/HomeChart.astro";
+import chart from "../../data/home-chart.json";
+import FamilyLayout from "../../layouts/FamilyLayout.astro";
+import { bySlug } from "../../families";
+
+const ep = chart.episodes[0];
+const n = chart.y.length;
+const later = bySlug("date").guide.slice(1);
+
+const code = [
+  {
+    label: "R",
+    lang: "r",
+    code: `library(exuber)
+
+y <- ${chart.call.sim}
+rsim <- radf(y)
+cv <- ${chart.call.cv}
+
+datestamp(rsim, cv, min_duration = ${chart.call.min_duration})`,
+  },
+  {
+    label: "Python",
+    lang: "python",
+    code: `import exuber
+from exuber.sim import sim_psy1
+
+y = sim_psy1(n=120, seed=7)
+rsim = exuber.radf(y)
+cv = exuber.radf_mc_cv(n=120, seed=1)
+
+exuber.datestamp(rsim, cv, min_duration=5)  # 0-based positions`,
+  },
+];
+
+const notes: Record<string, string> = {
+  "dating-methods": "Four estimators that fit a regime model to the series. They need no critical value and give a second estimate of the dates once you believe a bubble is there.",
+  "root-inference": "How fast the bubble grows: the autoregressive root of a dated episode, with a confidence interval and the implied doubling time.",
+  experimental: "radf_recovery() and datestamp(option = \"svadf\"), whose theory is not yet settled. Use them as a second opinion.",
+};
+
+const headings = [
+  { depth: 2, slug: "rule", text: "The dating rule" },
+  { depth: 2, slug: "example", text: "An example" },
+  { depth: 2, slug: "settings", text: "Settings that move the dates" },
+  { depth: 2, slug: "beyond", text: "Beyond datestamp()" },
+];
+const link = "text-ink underline decoration-muted/70 underline-offset-4 hover:decoration-explosive";
+---
+
+<FamilyLayout
+  family="date"
+  tab="guide"
+  pageTitle="Date with datestamp()"
+  description="Date the explosive episodes in a radf() result with datestamp(): when each starts, peaks and ends, and how the settings move the dates."
+  headings={headings}
+>
+  <section id="rule" class="scroll-mt-24">
+    <h2 class="font-display text-2xl text-ink">The dating rule</h2>
+    <div class="prose mt-4">
+      <p>
+        Once the test in <a href="/detect">Detect</a> has rejected, the next question is when. <code>datestamp()</code> answers
+        it with the rule of Phillips, Shi and Yu (2015). It reads the BSADF sequence of a <code>radf()</code> result date
+        by date. An episode starts at the first date on which BSADF exceeds its critical value, and it ends at the first
+        date on which it falls back below.
+      </p>
+      <p>
+        The rule uses only the data up to each date, so the start date is the date on which a forecaster with the same
+        data would have raised the alarm. It is a statement about when the evidence became significant, which comes
+        some periods after the bubble began.
+      </p>
+    </div>
+  </section>
+
+  <section id="example" class="scroll-mt-24 mt-14 border-t border-border pt-14">
+    <h2 class="font-display text-2xl text-ink">An example</h2>
+    <p class="prose mt-4 mb-6">
+      We date the series from the Detect guide: {n} simulated observations with one bubble.
+    </p>
+    <CodeTabs tabs={code} />
+    <pre class="output mt-4">{chart.printed.datestamp.trim()}</pre>
+    <figure class="mt-8">
+      <HomeChart W={720} H={360} class="hidden sm:block" />
+      <HomeChart W={480} H={300} class="sm:hidden" />
+      <figcaption class="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-muted">
+        The dated episode, shaded, from observation {ep.start} to {ep.end}. It is the span over which BSADF
+        (<span class="text-explosive">vermilion</span>) stays above the 95% critical value
+        (<span class="text-threshold">dashed slate</span>).
+      </figcaption>
+    </figure>
+    <div class="prose mt-6">
+      <p>
+        The output has one row per episode. <code>Start</code> ({ep.start}) is the first date above the critical value,
+        <code>Peak</code> ({ep.peak}) is the date of the largest BSADF within the episode, and <code>End</code> ({ep.end})
+        is the first date back below. <code>Duration</code> ({ep.duration}) counts the periods from start to the one
+        before the end. <code>Signal</code> is positive for an explosive rise and negative for an explosive fall, which
+        the statistic alone cannot tell apart. <code>Ongoing</code> marks an episode still running at the end of the sample.
+      </p>
+      <p>
+        The output is R's, run with exuber {chart.exuber}. Python draws its shocks from numpy, so its series and dates
+        differ, and it reports dates as 0-based positions.
+      </p>
+    </div>
+  </section>
+
+  <section id="settings" class="scroll-mt-24 mt-14 border-t border-border pt-14">
+    <h2 class="font-display text-2xl text-ink">Settings that move the dates</h2>
+    <dl class="prose mt-6">
+      <dt><code>min_duration</code></dt>
+      <dd>
+        The shortest run above the critical value that counts as an episode. Short crossings are more often noise than
+        bubbles. Phillips, Shi and Yu suggest about log(T) observations, which is {Math.log(n).toFixed(1)} for T = {n},
+        hence the {chart.call.min_duration} above. The default, 0, reports every crossing.
+      </dd>
+      <dt><code>sig_lvl</code></dt>
+      <dd>
+        Which critical value to read against: 90, 95 (the default) or 99. A higher level gives fewer and shorter episodes.
+      </dd>
+      <dt><code>option</code></dt>
+      <dd>
+        <code>"gsadf"</code> (the default) dates with BSADF, the procedure of Phillips, Shi and Yu. <code>"sadf"</code> dates
+        with the BADF sequence of Phillips, Wu and Yu (2011), which suits a sample with a single bubble.
+      </dd>
+      <dt><code>nonrejected</code></dt>
+      <dd>
+        By default a series whose GSADF test does not reject gets no dates. Without evidence of explosive behaviour over
+        the whole sample, crossings of the date-by-date critical value are taken as chance. Set it to <code>TRUE</code> to
+        return an empty table for such a series as well.
+      </dd>
+    </dl>
+    <p class="prose mt-6">
+      The full list is in the <a href="/reference/datestamp">datestamp() reference</a>.
+    </p>
+  </section>
+
+  <section id="beyond" class="scroll-mt-24 mt-14 border-t border-border pt-14">
+    <h2 class="font-display text-2xl text-ink">Beyond datestamp()</h2>
+    <ul class="mt-6 max-w-[60ch] divide-y divide-border border-y border-border">
+      {later.map((g) => (
+        <li>
+          <a href={g.href} class="group block py-4">
+            <span class="text-lg font-medium text-ink group-hover:text-explosive">{g.label}</span>
+            <span class="mt-1 block text-[15px] leading-relaxed text-muted">{notes[g.id!]}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</FamilyLayout>

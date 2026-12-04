@@ -1,0 +1,134 @@
+---
+title: "Other dating estimators"
+blurb: "Four estimators that fit a regime model to the series and need no critical value. Use them to date a bubble you already believe is there."
+group: "Beyond PSY"
+order: 2
+family: "dating-and-root-inference"
+---
+<div class="lang-tabs">
+
+``` r
+library(exuber)
+```
+
+``` python
+import exuber
+from exuber.sim import sim_ps1
+```
+
+</div>
+
+## Why these exist alongside `datestamp()`
+
+`datestamp()` applies the rule of Phillips, Shi and Yu to a `radf()` result: a bubble runs from the first point at which the recursive statistic crosses its critical value to the first point at which it falls back below it. The rule is simple and well understood, but it is not the only way to date a bubble once you already believe that one exists. The `dating_*()` family fits an explicit regime model to the raw series: a unit root, then an explosive regime, then a unit root again. It chooses the break dates that minimize the residual sum of squares (SSR). These functions need no critical value. Given a window that contains at most one bubble, they tell you where the bubble starts and ends, and they do not tell you whether there is one.
+
+| Function | Paper | Idea |
+|---|---|---|
+| `dating_hls()` | Harvey, Leybourne & Sollis (2017) | Fits four candidate regime-dummy models (with or without a distinct collapse regime, with or without recovery) using closed-form segment SSR, and the BIC picks among them. |
+| `dating_knp()` | Kejriwal, Nguyen & Perron (2025) | Uses the same model as Model 2 of HLS. The authors prove that the plain SSR minimizer is inconsistent, because it converges to the collapse date and not to the origination date, and they correct this by omitting one squared residual from the objective. |
+| `dating_pdc()` | Pang, Du & Chong (2021); Kurozumi & Skrobotov (2023) | Assumes a fixed structure of three or four regimes and finds each breakpoint sequentially in closed form, starting with the collapse because it is stochastically dominant. There is no BIC step. |
+| `dating_hlw()` | Harvey, Leybourne & Whitehouse (2020) | A wrapper that first runs `radf()` and `datestamp()` to find how many episodes there are and roughly where they lie, and then applies HLS-style fitting separately within each detected window. |
+
+None of the four takes a `radf_cv` object, so they do not work with `summary()`, `tidy()` or `autoplot()`. Each prints its own dating table instead. [The results and tidying page](/guide/results) describes the full pipeline.
+
+## A single bubble, four estimates
+
+We use one series simulated with `sim_ps1()`, the single-bubble data generating process of Phillips & Shi (2018). It has a unit-root run-up, an explosive regime that starts at 40, a mildly integrated collapse regime that starts at 61, and a return to a unit root at 70. This is the regime structure that these estimators are built for.
+
+<div class="lang-tabs">
+
+``` r
+y <- sim_ps1(n = 100, seed = 1)
+```
+
+``` python
+y = sim_ps1(n=100, seed=1)
+```
+
+</div>
+
+The true origination date is 40 and the true collapse date is 61. We run all four estimators:
+
+<div class="lang-tabs">
+
+``` r
+dating_hls(y, trim = 0.05)
+#> 
+#> ── dating_hls (n = 100, trim = 0.05) ───────────────────────────────────────────
+#> 
+#>    series  model  origination  collapse  recovery
+#>   series1      4           39        60        70
+```
+
+``` python
+exuber.dating_hls(y, trim=0.05)
+#> DatingHlsResult(model=array([4]), origination=array([39.]), collapse=array([60.]), recovery=array([70.]), bic=array([[487.1276, 465.7824, 385.9398, 382.0613]]), series_names=['series1'], trim=0.05, n=100)
+```
+
+</div>
+
+<div class="lang-tabs">
+
+``` r
+dating_knp(y, trim = 0.05)
+#> 
+#> ── dating_knp (n = 100, trim = 0.05, omit = TRUE, breaks = 2 ───────────────────
+#> 
+#>    series  bubble  origination  collapse   delta
+#>   series1       1           60        70  0.9178
+```
+
+``` python
+exuber.dating_knp(y, trim=0.05)
+#> DatingKnpResult(origination=array([60.]), collapse=array([69.]), delta=array([0.8825]), series_names=['series1'], trim=0.05, omit=True, n=100, breaks=2)
+```
+
+</div>
+
+<div class="lang-tabs">
+
+``` r
+dating_pdc(y, regimes = 3, trim = 0.05)
+#> 
+#> ── dating_pdc (n = 100, regimes = 3, type = ols) ───────────────────────────────
+#> 
+#>    series  origination  collapse
+#>   series1           38        59
+```
+
+``` python
+exuber.dating_pdc(y, regimes=3, trim=0.05)
+#> DatingPdcResult(origination=array([38.]), collapse=array([59.]), recovery=None, series_names=['series1'], regimes=3, type='ols')
+```
+
+</div>
+
+<div class="lang-tabs">
+
+``` r
+dating_hlw(y, trim = 0.1, nboot = 199, seed = 1)
+#> 
+#> ── dating_hlw (n = 100, trim = 0.1) ────────────────────────────────────────────
+#> 
+#> series1:
+#>  model origination collapse recovery
+#>      4          39       60       70
+```
+
+``` python
+exuber.dating_hlw(y, trim=0.1, nboot=199, seed=1)
+#> DatingHlwResult(episodes={'series1': [HlwEpisode(model=4, origination=39, collapse=60, recovery=70)]}, series_names=['series1'], trim=0.1, minw=19, n=100)
+```
+
+</div>
+
+On this draw, `dating_hls()` and `dating_hlw()` both select the four-regime model and land within one period of every true date (39, 60 and 70 against 40, 61 and 70). `dating_pdc()` is one or two periods early on both dates (38 and 59). `dating_knp()` performs worst here. Its model assumes an instantaneous collapse, with the unit root resuming from a shifted level, so it has no room for the ten-period mildly integrated crash (61 to 70) that `sim_ps1()` generates. It dates that crash as the episode instead and reports 60 and 70. This follows from the mismatch between the model and the data and not from the estimator's bias correction.
+
+We run all four side by side to show that they are different estimators with different failure modes, and not to single out one as correct. When they disagree on real data, the disagreement is informative, and it should not be settled by picking a favorite.
+
+## Which to reach for
+
+- If you believe the window contains exactly one bubble and you want the best-fitting regime model, with or without a distinct collapse and recovery regime, use `dating_hls()`.
+- If you have the same setting but the accuracy of the origination date matters more than that of the collapse date, use `dating_knp()`. Its authors find that the naive estimator is biased toward the collapse date.
+- If you want closed-form estimates with no BIC model search and can fix the number of regimes in advance, use `dating_pdc()`. Add `weights` for the volatility-corrected variant.
+- If you do not know how many episodes there are, or you want the dating to start from an actual `radf()` and `datestamp()` detection, use `dating_hlw()`.

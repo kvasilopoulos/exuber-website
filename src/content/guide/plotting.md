@@ -25,7 +25,7 @@ Every result object in the package has an `autoplot()` method. The call is alway
 | `rootstamp()` | Estimated root and its confidence interval per episode |
 | `lbi_test()`, `quantile_test()`, `radf_sbz_union()` | Statistic against critical value for each series |
 
-The rest of this page covers the first three rows, which belong to the `radf()` workflow, and shows how to build your own plot from the tidied tables when the defaults do not fit. The other methods take no options beyond the object. They are described with their own methods: [the real-time monitoring for bubbles page](/guide/monitoring) for the monitors and [the dating and root inference page](/guide/dating) and [the dating and root inference page](/guide/dating) for dating and root inference.
+The rest of this page covers the first three rows, which belong to the `radf()` workflow, and shows how to build your own plot from the tidied tables when the defaults do not fit. The other methods take no options beyond the object. They are described with their own methods: [the real-time monitoring for bubbles page](/guide/monitoring) for the monitors and [the other dating estimators page](/guide/dating-methods) and [the root inference page](/guide/root-inference) for dating and root inference.
 
 ## The `radf()` plot
 

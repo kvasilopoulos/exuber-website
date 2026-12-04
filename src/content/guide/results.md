@@ -52,7 +52,7 @@ exuber_functions(family = "monitor")
 
 Two names look related but are not. The `dating_*()` functions above are standalone SSR/BIC procedures that run directly on raw data and take no critical value. `datestamp()` (see below) is a different thing: it is the generic that applies the threshold-crossing rule of Phillips, Shi and Yu to any `radf_obj` and `radf_cv` pair.
 
-`datestamp()` normally needs a `radf_cv`, with one exception. `datestamp(object, option = "svadf")` runs the asymmetric-threshold dating of Sarkar & Wells (2026) directly on `object$badf` and needs no critical value (see [the dating and root inference page](/guide/dating)).
+`datestamp()` normally needs a `radf_cv`, with one exception. `datestamp(object, option = "svadf")` runs the asymmetric-threshold dating of Sarkar & Wells (2026) directly on `object$badf` and needs no critical value (see [the experimental dating methods page](/guide/experimental)).
 
 ## What actually plugs into `summary()`/`datestamp()`/`tidy()`/`autoplot()`
 
@@ -349,7 +349,7 @@ exuber.datestamp(res2, cv2)
 
 The remaining 15 or so functions return their own class, with their own `print()` and `autoplot()` methods. They are `lbi_test()`, `ssu_test()`, `quantile_test()`, `cobubble_test()`, the `dating_*()` family, the `monitor()` and `monitor_*()` family (including `monitor()` itself, despite its ADF-family internals), `contagion_reg()`, `radf_recovery()`, `rootstamp()` and `radf_sbz_union()`. Their output does not fit the `radf_obj` shape: a dating table is not a per-series sup-statistic, and a monitoring alarm is not a critical value grid. Forcing them through `summary()`, `datestamp()` and `tidy()` would not close a documentation gap, so each is presented by its own methods, shown below.
 
-`rootstamp()` needs one remark. The function reference lists it under Analysis, right after `datestamp()`, because that is its position in the sequence of steps (detect, date, measure the growth rate). That is a position in the workflow and not an S3-support tier. It has its own class with its own `print()` and `autoplot()` methods, like everything else in this section. See [the dating and root inference page](/guide/dating).
+`rootstamp()` needs one remark. The function reference lists it under Analysis, right after `datestamp()`, because that is its position in the sequence of steps (detect, date, measure the growth rate). That is a position in the workflow and not an S3-support tier. It has its own class with its own `print()` and `autoplot()` methods, like everything else in this section. See [the root inference page](/guide/root-inference).
 
 ``` r
 dating_hls(sim_data$psy1, trim = 0.05)
