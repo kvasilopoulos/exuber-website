@@ -1,5 +1,6 @@
 ---
 import { Code } from "astro:components";
+import { panelTheme } from "../shiki-theme.mjs";
 
 interface Props {
   tabs: { label: string; lang: string; code: string }[];
@@ -27,7 +28,7 @@ const { tabs } = Astro.props;
   {
     tabs.map((t, i) => (
       <div data-panel={i} hidden={i !== 0} class="code-block">
-        <Code theme="github-light" code={t.code} lang={t.lang as any} />
+        <Code theme={panelTheme} code={t.code} lang={t.lang as any} />
       </div>
     ))
   }

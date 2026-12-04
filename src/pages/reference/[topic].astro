@@ -1,6 +1,7 @@
 ---
 import { noteHref } from "../../families";
 import { Code } from "astro:components";
+import { panelTheme } from "../../shiki-theme.mjs";
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import RdNodes from "../../components/RdNodes.astro";
 import RdProse from "../../components/RdProse.astro";
@@ -50,7 +51,7 @@ const sidebar = primaryGroup
 ---
 
 <DocsLayout
-  eyebrow={primaryGroup ? primaryGroup.title : "R (exuber)"}
+  trail={primaryGroup ? primaryGroup.title : "R (exuber)"}
   title={doc.title}
   description={doc.aliases.length > 1 ? `Also: ${doc.aliases.filter((a: string) => a !== topic).join(", ")}` : ""}
   headings={headings}
@@ -61,7 +62,7 @@ const sidebar = primaryGroup
     {primaryGroup?.replication && (
       <a
         href={noteHref(primaryGroup.replication)}
-        class="text-sm text-explosive underline decoration-border underline-offset-4 hover:decoration-explosive"
+        class="text-sm text-explosive underline decoration-muted/70 underline-offset-4 hover:decoration-explosive"
       >
         Replication record
       </a>
@@ -70,7 +71,7 @@ const sidebar = primaryGroup
 
   {doc.usage && (
     <div class="code-block mb-10">
-      <Code theme="github-light" code={doc.usage} lang="r" />
+      <Code theme={panelTheme} code={doc.usage} lang="r" />
     </div>
   )}
 
@@ -146,13 +147,13 @@ const sidebar = primaryGroup
             <img src={b.img} alt={`Plot from the ${topic} example`} class="my-4 w-full max-w-3xl rounded border border-border bg-white" loading="lazy" />
           ) : (
             <div class="code-block mt-4">
-              <Code theme="github-light" code={b.code} lang="r" />
+              <Code theme={panelTheme} code={b.code} lang="r" />
             </div>
           ),
         )
       ) : (
         <div class="code-block mt-4">
-          <Code theme="github-light" code={doc.examples} lang="r" />
+          <Code theme={panelTheme} code={doc.examples} lang="r" />
         </div>
       )}
     </section>

@@ -5,6 +5,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import rehypeLinks from "./src/rehype-links.mjs";
 import { redirects } from "./src/redirects.mjs";
+import { panelTheme } from "./src/shiki-theme.mjs";
 
 export default defineConfig({
   site: "https://exuber.kvasilopoulos.com",
@@ -21,10 +22,10 @@ export default defineConfig({
   markdown: {
     remarkPlugins: [remarkMath],
     rehypePlugins: [rehypeKatex, rehypeLinks],
-    // Astro ships Shiki; a light theme to sit on the white ground (<Code> in
-    // .astro files defaults to github-dark, so each passes theme too). The panel
-    // background is overridden in global.css so it matches the palette.
-    shikiConfig: { theme: "github-light", wrap: false },
+    // Astro ships Shiki. github-light, darkened where its colours fail on the
+    // panel background that global.css sets (src/shiki-theme.mjs). <Code> in
+    // .astro files defaults to github-dark, so each passes the theme too.
+    shikiConfig: { theme: panelTheme, wrap: false },
   },
   vite: {
     plugins: [tailwindcss()],
