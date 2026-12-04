@@ -1,12 +1,13 @@
 // Build-time search index, fetched by components/Search.astro on first open.
 // One entry per page section: t = title, d = description, x = prose,
-// e = code and examples, s = context label, u = link. The client ranks a hit
-// in t above d, d above x, and x above e.
+// e = code and examples, s = context label, u = link, and for a family page
+// q = its question. The client ranks a hit in t above q, q above d, d above x,
+// and x above e, and a typed question that shares most words with q goes first.
 import { getCollection, render } from "astro:content";
 import { families, familyOfReplication } from "../families";
 import reference from "../data/reference.json";
 
-type Entry = { t: string; d: string; x: string; e: string; s: string; u: string };
+type Entry = { t: string; d: string; x: string; e: string; s: string; u: string; q?: string };
 
 // Flatten the Rd node tree in reference.json to plain text.
 const flat = (n: any): string =>
@@ -32,8 +33,10 @@ function sections(body: string) {
   }
   return out.map((s) => ({
     h: s.h,
-    // Underscores go only at a word edge (emphasis), so radf_wb_cv stays one word.
-    x: squash(s.prose.join(" ").replace(/<[^>]+>|[`*#|>\[\]]|(?<!\w)_|_(?!\w)|\(\/?[^)\s]*\)/g, " ")),
+    // Inline and display math ($...$) is dropped: as raw TeX it matches nothing a
+    // reader types and shows as noise in the snippet. Underscores go only at a
+    // word edge (emphasis), so radf_wb_cv stays one word.
+    x: squash(s.prose.join(" ").replace(/\$\$?[^$]*\$\$?/g, " ").replace(/<[^>]+>|[`*#|>\[\]]|(?<!\w)_|_(?!\w)|\(\/?[^)\s]*\)/g, " ")),
     e: squash(s.code.join(" ")),
   }));
 }
@@ -55,7 +58,7 @@ async function markdownEntries(page: any, base: string, label: string): Promise<
 export async function GET() {
   const index: Entry[] = [
     { t: "Get started", d: "Install exuber in R, Python or C++, run your first test, and find the page that answers your question.", x: "", e: "", s: "Guide", u: "/start" },
-    ...families.map((f) => ({ t: f.label, d: `${f.question} ${f.blurb}`, x: "", e: "", s: f.section === "workflow" ? "Workflow" : "Method", u: `/${f.slug}` })),
+    ...families.map((f) => ({ t: f.label, q: f.question, d: f.blurb, x: "", e: "", s: f.section === "workflow" ? "Workflow" : "Method", u: `/${f.slug}` })),
   ];
 
   for (const f of families)
@@ -81,7 +84,11 @@ export async function GET() {
     index.push(...(await markdownEntries(page, base, "Replication")));
   }
 
+  // Only the topics the reference index lists. The rest are internal helpers
+  // (parse_crit_bin, crit_cache_dir, ...) and deprecated aliases.
+  const listed = new Set(reference.r.flatMap((g) => g.sections.flatMap((s) => s.entries.map((e) => e.topic))));
   for (const [topic, doc] of Object.entries(reference.topics as Record<string, any>)) {
+    if (!listed.has(topic)) continue;
     index.push({
       t: topic,
       d: squash(`${doc.title} ${flat(doc.description)}`),

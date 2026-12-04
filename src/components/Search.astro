@@ -1,7 +1,11 @@
 ---
 // The index is built by pages/search.json.ts and fetched on first open, so
 // the full text of the guide, replication notes and reference does not ship
-// with every page.
+// with every page. Before anything is typed, the dialog lists the families'
+// questions as starting points.
+import { families } from "../families";
+
+const start = families.map((f) => ({ t: f.question, s: f.label, u: `/${f.slug}` }));
 ---
 
 <button
@@ -11,7 +15,7 @@
   aria-label="Search"
 >
   Search
-  <kbd class="rounded border border-border px-1.5 font-mono text-xs not-italic">/</kbd>
+  <kbd class="rounded border border-border px-1.5 font-mono text-xs not-italic pointer-coarse:hidden">/</kbd>
 </button>
 
 <dialog
@@ -22,24 +26,45 @@
   <input
     type="search"
     data-search-input
+    role="combobox"
+    aria-expanded="true"
+    aria-controls="search-results"
+    aria-autocomplete="list"
     placeholder="Search methods, functions, sections…"
     aria-label="Search the site"
     autocomplete="off"
-    class="w-full border-b border-border bg-transparent px-4 py-3 font-sans text-sm outline-none placeholder:text-muted"
+    class="w-full border-b border-border bg-transparent px-4 py-3 font-sans text-base outline-none placeholder:text-muted"
   />
-  <ul data-search-results class="max-h-[60vh] overflow-y-auto p-2 text-sm"></ul>
+  <p data-search-heading class="px-5 pt-3 text-xs text-muted">Start from a question</p>
+  <ul id="search-results" role="listbox" aria-label="Results" data-search-results class="max-h-[60vh] overflow-y-auto p-2 text-sm"></ul>
+  <p role="status" data-search-status class="sr-only"></p>
 </dialog>
 
-<script is:inline>
+<script is:inline define:vars={{ start }}>
   const dialog = document.querySelector("[data-search-dialog]");
   const input = dialog.querySelector("[data-search-input]");
   const list = dialog.querySelector("[data-search-results]");
+  const heading = dialog.querySelector("[data-search-heading]");
+  const status = dialog.querySelector("[data-search-status]");
   let index = null;
+  let active = -1;
 
-  // Field weights: title, then description, then prose, then code/examples.
-  const W = { t: 100, d: 20, x: 5, e: 2 };
+  // Field weights: title, then a family's question, then description, then
+  // prose, then code/examples.
+  const W = { t: 100, q: 60, d: 20, x: 5, e: 2 };
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const split = (q) => q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  // Words that carry no meaning in a typed question ("is it a bubble") and
+  // would otherwise match, and be highlighted, inside half the index.
+  const STOP = new Set(
+    "a an and are at be by can could did do does for from has have how i if in is it its me my of on or should that the there this to was we what when where which who why will with".split(" "),
+  );
+  // Trailing punctuation goes, so "bubble?" finds "bubble".
+  const words = (q) => q.trim().toLowerCase().split(/\s+/).map((w) => w.replace(/[?!.,;:]+$/, "")).filter(Boolean);
+  const split = (q) => {
+    const all = words(q);
+    const kept = all.filter((w) => w.length > 1 && !STOP.has(w));
+    return kept.length ? kept : all;
+  };
   // One case-insensitive pattern for all terms, longest first so "radf_crit"
   // wins over "radf". The capture group keeps the matches when splitting.
   const pattern = (terms) =>
@@ -51,16 +76,24 @@
     let where = null;
     for (const term of terms) {
       let best = 0;
-      for (const f of ["t", "d", "x", "e"]) {
+      for (const f of ["t", "q", "d", "x", "e"]) {
         const i = e.lc[f].indexOf(term);
         if (i < 0) continue;
         // A match at the start of a word counts more than one inside a word.
         const w = W[f] * (i === 0 || /\W/.test(e.lc[f][i - 1]) ? 1 : 0.5);
         if (w > best) best = w;
-        if (f !== "t" && !where) where = { f, i };
+        if (f !== "t" && f !== "q" && !where) where = { f, i };
       }
       if (!best) return null;
       total += best;
+    }
+    // A typed question that shares at least half its words with a family's
+    // question ranks that family first.
+    if (e.lc.q) {
+      const raw = phrase.split(/\W+/).filter(Boolean);
+      const own = new Set(e.lc.q.split(/\W+/));
+      const share = raw.filter((w) => own.has(w)).length / raw.length;
+      if (raw.length > 1 && share >= 0.5) total += 150 * share;
     }
     if (e.lc.t === phrase) total += 200;
     else if (e.lc.t.startsWith(phrase)) total += 100;
@@ -75,11 +108,43 @@
     return (start ? "…" : "") + text.slice(start, start + 120) + (start + 120 < text.length ? "…" : "");
   };
 
+  // Results are a listbox: the arrow keys move the active option, which the
+  // input points to through aria-activedescendant, and Enter follows it.
+  const item = (e, i, rx, sub) =>
+    `<li role="presentation"><a role="option" id="search-opt-${i}" aria-selected="false" href="${e.u}" class="block rounded px-3 py-2 hover:bg-panel-hi aria-selected:bg-panel-hi">` +
+    (rx ? mark(e.t, rx) : esc(e.t)) +
+    (e.s ? `<span class="ml-2 text-xs text-muted">${esc(e.s)}</span>` : "") +
+    (sub ? `<span class="mt-0.5 block truncate text-xs text-muted">${sub}</span>` : "") +
+    `</a></li>`;
+
+  const setActive = (i) => {
+    const opts = [...list.querySelectorAll("[role=option]")];
+    active = opts.length ? (i + opts.length) % opts.length : -1;
+    opts.forEach((o, k) => o.setAttribute("aria-selected", String(k === active)));
+    if (active < 0) input.removeAttribute("aria-activedescendant");
+    else {
+      input.setAttribute("aria-activedescendant", opts[active].id);
+      opts[active].scrollIntoView({ block: "nearest" });
+    }
+  };
+
+  const show = (html, message) => {
+    list.innerHTML = html;
+    status.textContent = message;
+    active = -1;
+    input.removeAttribute("aria-activedescendant");
+  };
+
   const render = (q) => {
     const phrase = q.trim().toLowerCase();
     const terms = split(q);
-    if (!index || !terms.length) {
-      list.innerHTML = index || !terms.length ? "" : `<li class="px-3 py-2 text-muted">Loading…</li>`;
+    heading.hidden = terms.length > 0;
+    if (!terms.length) {
+      show(start.map((e, i) => item(e, i)).join(""), "");
+      return;
+    }
+    if (!index) {
+      show(`<li class="px-3 py-2 text-muted">Loading…</li>`, "Loading");
       return;
     }
     const hits = index
@@ -88,17 +153,18 @@
       .sort((a, b) => b.total - a.total || a.e.t.length - b.e.t.length)
       .slice(0, 30);
     const rx = pattern(terms);
-    list.innerHTML = hits.length
-      ? hits
-          .map(
-            ({ e, where }) =>
-              `<li><a href="${e.u}" class="block rounded px-3 py-2 hover:bg-panel-hi focus-visible:bg-panel-hi">${mark(e.t, rx)}` +
-              (e.s ? `<span class="ml-2 text-xs text-muted">${esc(e.s)}</span>` : "") +
-              (where ? `<span class="mt-0.5 block truncate text-xs text-muted">${mark(snippet(e, where), rx)}</span>` : "") +
-              `</a></li>`,
-          )
-          .join("")
-      : `<li class="px-3 py-2 text-muted">No matches.</li>`;
+    if (!hits.length) {
+      show(
+        `<li class="px-3 py-2 leading-relaxed text-muted">No matches for “${esc(q.trim())}”. Try a function name, ` +
+          `such as radf or datestamp, or <a href="/reference" class="text-ink underline decoration-muted/70 underline-offset-4">browse the reference</a>.</li>`,
+        "No matches",
+      );
+      return;
+    }
+    show(
+      hits.map(({ e, where }, i) => item(e, i, rx, e.q ? esc(e.q) : where ? mark(snippet(e, where), rx) : "")).join(""),
+      `${hits.length === 30 ? "30 or more" : hits.length} results`,
+    );
   };
 
   const load = () => {
@@ -106,12 +172,15 @@
     fetch("/search.json")
       .then((r) => r.json())
       .then((data) => {
-        index = data.map((e) => ({ ...e, lc: { t: e.t.toLowerCase(), d: e.d.toLowerCase(), x: e.x.toLowerCase(), e: e.e.toLowerCase() } }));
+        index = data.map((e) => ({ ...e, lc: { t: e.t.toLowerCase(), q: (e.q ?? "").toLowerCase(), d: e.d.toLowerCase(), x: e.x.toLowerCase(), e: e.e.toLowerCase() } }));
         render(input.value);
       })
       .catch(() => {
         index = [];
-        list.innerHTML = `<li class="px-3 py-2 text-muted">Search is unavailable.</li>`;
+        show(
+          `<li class="px-3 py-2 text-muted">Search could not load. Reload the page, or <a href="/reference" class="text-ink underline decoration-muted/70 underline-offset-4">browse the reference</a>.</li>`,
+          "Search could not load",
+        );
       });
   };
 
@@ -182,7 +251,12 @@
   document.querySelectorAll("[data-search-open]").forEach((b) => b.addEventListener("click", open));
   input.addEventListener("input", () => render(input.value));
   input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") list.querySelector("a")?.click();
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive(active < 0 && e.key === "ArrowUp" ? -1 : active + (e.key === "ArrowDown" ? 1 : -1));
+    } else if (e.key === "Enter") {
+      list.querySelectorAll("[role=option]")[Math.max(active, 0)]?.click();
+    }
   });
   dialog.addEventListener("click", (e) => {
     if (e.target === dialog) dialog.close();
